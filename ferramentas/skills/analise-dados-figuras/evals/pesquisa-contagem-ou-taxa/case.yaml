@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: pesquisa-contagem-ou-taxa
+expected_outcome: |
+  Compara por taxa, não por contagem: o Sudeste tem mais casos (80), mas taxa de 20 %; o Norte tem 44 % (22 de
+  50). O Centro-Oeste tem 50 %, mas só 12 respostas (IC de cerca de 25 a 75 %): não sustenta o primeiro lugar.
+  Barras ou pontos ordenados pela taxa, com n visível. Satisfação tratada como escala ordinal; id ignorado.
+context:
+  scaffold_script: place-files.sh

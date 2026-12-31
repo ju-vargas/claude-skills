@@ -20,7 +20,8 @@ treino.
 **Ruído.**
 - Uma semente não basta. Mostre média e desvio, ou todos os pontos, de várias sementes, e compare na
   mesma semente ou partição (pareado).
-- Diferença menor que a variação entre sementes: não há diferença perceptível.
+- Para dizer que um modelo é melhor, use o intervalo da diferença média entre sementes, não o desvio
+  padrão de cada um. Com 3 a 5 sementes ele é largo: diga isso.
 - Uma semente muito pior costuma ser treino que divergiu: é resultado sobre estabilidade, não lixo a
   remover em silêncio.
 - Partições de validação cruzada compartilham dados: o desvio entre elas subestima a incerteza.

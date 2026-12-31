@@ -1,7 +1,7 @@
 # Medidas e experimentos
 
-Para dados de laboratório, bancada, campo ou questionário: valores medidos, com réplicas, sensores
-ou participantes.
+Para dados de laboratório, bancada ou campo: valores medidos, com réplicas, sensores ou
+participantes. Para questionários e taxas, veja `pesquisas-e-contagens.md`.
 
 **Antes de comparar.**
 - O que é uma repetição? Medir a mesma amostra três vezes (réplica técnica) mede o instrumento;

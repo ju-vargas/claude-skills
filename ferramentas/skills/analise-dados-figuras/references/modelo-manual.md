@@ -14,7 +14,7 @@ dele. Até lá, use uma codificação neutra (cinza, marcador simples) para o it
 5. Precisa funcionar em preto e branco / para daltônicos? (padrão: sim, cor nunca sozinha)
 6. Formatos de saída (pdf para o texto, png para revisão) e se cada figura sai com um CSV dos
    números plotados.
-7. Quais entidades se repetem entre figuras (algoritmos, arquiteturas, formatos, grupos,
+7. Quais entidades se repetem entre figuras (grupos, tratamentos, produtos, algoritmos,
    condições)? Cada uma recebe cor, marcador e textura fixos.
 8. Nomes oficiais e grafias (siglas, unidades, nomes de configurações).
 
@@ -23,8 +23,9 @@ dele. Até lá, use uma codificação neutra (cinza, marcador simples) para o it
 - Texto no idioma do documento; unidade em todo eixo.
 - Fonte padrão da ferramenta, sem negrito; títulos de painel ~8 pt, eixos ~7,5–8 pt, marcas e
   legenda ~7 pt na largura final.
-- Paleta categórica de alto contraste e segura para daltônicos, com marcadores diferentes por
-  série; sequencial de um matiz para grandezas contínuas.
+- Paleta categórica Okabe-Ito, segura para daltônicos (#E69F00, #56B4E9, #009E73, #F0E442, #0072B2,
+  #D55E00, #CC79A7, #000000), sem as cores que o usuário proíbe, com marcadores diferentes por série;
+  sequencial de um matiz ou viridis para grandezas contínuas.
 - Fundo claro, grade fina e discreta só onde ajuda a ler valores.
 - Saída em pdf (vetorial) e png (≥ 200 dpi), mais CSV dos dados.
 

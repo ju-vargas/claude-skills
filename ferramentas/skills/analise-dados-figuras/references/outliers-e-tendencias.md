@@ -11,21 +11,23 @@
 
 Use mais de um olhar; cada um pega um tipo de problema.
 
-- **Robusto por grupo:** dentro de cada grupo comparável (mesma arquitetura, mesmo fator), o
+- **Robusto por grupo:** dentro de cada grupo comparável (mesmo tratamento, mesma região), o
   escore robusto `|x − mediana| / (1,4826 · MAD)` acima de ~3,5 é candidato. Média e desvio
   padrão são puxados pelo próprio outlier; mediana e MAD não. O script faz isso com `--grupo`.
-- **Resíduo de um modelo esperado:** ajuste o que a física ou o projeto prevê (linear em bits,
-  proporcional ao recurso, constante entre condições) e olhe os resíduos. Um ponto pode estar
+- **Cauda ou outlier?** Renda, tempo, tamanho e contagem costumam ter cauda longa: dezenas de "outliers"
+  para o mesmo lado são a forma da distribuição. Olhe em escala log; o que ainda destoa ali é candidato.
+- **Resíduo de um modelo esperado:** ajuste o que a teoria ou a experiência prevê (linear na dose,
+  proporcional ao tamanho, constante entre condições) e olhe os resíduos. Um ponto pode estar
   dentro da faixa geral e ser absurdo para a sua posição na grade.
-- **Monotonicidade quebrada:** se mais bits nunca deveriam usar menos recursos, um ponto que
-  desce é suspeito. Ordene pelo fator e procure inversões.
+- **Monotonicidade quebrada:** se a medida nunca deveria cair quando o fator sobe (altura
+  de uma criança com a idade), um ponto que desce é suspeito. Ordene pelo fator e procure inversões.
 - **Vizinhos na grade:** compare com o caso que difere em um só fator. Um salto isolado num
   fator que varia devagar é suspeito. O script faz isso com `--fator`: marca o ponto que sai da
   faixa dos dois vizinhos. Ele não testa o primeiro nem o último ponto da série, nem duas linhas
   ruins seguidas. Também dá alarme falso: em séries curtas (até 30 pontos) só de ruído, cerca de
   15 % têm um ponto marcado; em séries longas, alguns a cada mil pontos.
-- **Consistência entre medidas da mesma linha:** potência alta com recursos baixos, latência
-  que não bate com II e número de iterações, partes que não somam o total.
+- **Consistência entre medidas da mesma linha:** idade que não bate com a data de
+  nascimento, preço × quantidade diferente do valor, partes que não somam o total.
 - **Repetição:** o mesmo caso em outra rodada, semente ou versão da ferramenta.
 
 "Nenhum candidato" na saída do script não prova que os dados estão limpos. Com poucas linhas
@@ -34,21 +36,21 @@ esperado e nos vizinhos.
 
 ## 2. Investigar um candidato
 
-1. Volte ao dado bruto (relatório da ferramenta, log, JSON). O número foi copiado certo? Unidade?
-2. A linha veio do mesmo processo que as outras? (versão da ferramenta, etapa, clock-alvo,
-   dispositivo, testbench, estimativa com ou sem atividade)
-3. A rodada terminou? Logs truncados e arquivos parciais geram zeros e valores pela metade.
-4. Algo mudou de regime? (o recurso mais usado trocou de LUT para DSP, a ferramenta inferiu
-   outra memória, o pipeline não fechou o II pedido, o timing falhou)
+1. Volte ao dado bruto (formulário, caderno, relatório, log). O número foi copiado certo? Unidade?
+2. A linha veio do mesmo processo que as outras? (instrumento, operador, lote, versão da
+   ferramenta, definição da variável, medido ou estimado)
+3. A medida terminou? Formulários incompletos, logs truncados e arquivos parciais geram zeros e valores pela metade.
+4. Algo mudou de regime? (troca de fornecedor, mudança de regra, saturação do sensor, dados que
+   deixaram de caber na memória)
 5. O efeito se repete em casos parecidos? Um efeito real costuma aparecer em mais de um ponto.
 
 Classifique e diga a evidência:
 
 | Classe | Exemplo | Ação |
 |---|---|---|
-| Erro de dado | mW lido como W, linha duplicada, rodada incompleta | corrigir ou rodar de novo; não plotar o valor errado |
-| Artefato da ferramenta | uma linha de outra versão ou etapa; estimativa vetorless no meio de estimativas com atividade | refazer no mesmo fluxo ou separar na figura e no texto |
-| Efeito real | mudança de recurso dominante, troca de arquitetura inferida | é resultado: explicar com a evidência e destacar na figura |
+| Erro de dado | g lido como kg, linha duplicada, medida incompleta | corrigir ou rodar de novo; não plotar o valor errado |
+| Artefato da medição | uma linha de outro instrumento, versão ou definição; estimativa no meio de medidas | refazer no mesmo fluxo ou separar na figura e no texto |
+| Efeito real | caso extremo legítimo, mudança de regime | é resultado: explicar com a evidência e destacar na figura |
 
 Nunca remova um ponto em silêncio. Se ficar fora da figura, diga onde e por quê.
 
@@ -56,24 +58,36 @@ Nunca remova um ponto em silêncio. Se ficar fora da figura, diga onde e por qu�
 
 - **Direção:** correlação de Spearman (só ordem) diz se é monotônica sem supor reta.
 - **Tamanho:** inclinação com unidade (regressão linear simples quando a reta faz sentido), ou
-  razão entre extremos ("de 8 para 16 bits, a potência dinâmica dobra").
-- **Forma:** em log-log, a inclinação é o expoente (área ∝ W² aparece como inclinação 2).
+  razão entre extremos ("de 2015 a 2025, o preço dobra").
+- **Forma:** em log-log, a inclinação é o expoente (área ∝ lado² aparece como inclinação 2).
   Em semi-log, crescimento exponencial vira reta.
-- **Mudança de regime:** joelho (a partir de onde mais bits não melhoram), saturação, degrau
-  (troca de recurso), cruzamento entre duas séries (a partir de que valor B passa A). Dê o valor
+- **Mudança de regime:** joelho (a partir de onde aumentar o fator não ajuda), saturação, degrau
+  (troca de regra ou de tecnologia), cruzamento entre duas séries (a partir de que valor B passa A). Dê o valor
   do fator onde isso acontece.
 - **Ajuste com poucos pontos:** não extrapole além da grade; diga quantos pontos sustentam a
   tendência.
 
 ## 4. Diferença real versus ruído
 
-- Estime o ruído: variação entre repetições, sementes, condições equivalentes, ou o intervalo de
-  confiança da simulação (ver `dominios/monte-carlo.md`).
-- Diferença menor que esse ruído: "não há diferença perceptível", não "A é melhor".
+- **Dispersão não é incerteza.** O desvio padrão diz quanto os casos variam e não encolhe com mais
+  dados. O erro padrão (≈ desvio padrão / √n) diz quão bem se conhece a média, e encolhe. Com n
+  suficiente, uma diferença menor que o desvio padrão pode ser real.
+- **Use o intervalo da diferença.** Para médias independentes, ≈ diferença ± 2 · √(EP_A² + EP_B²); com
+  poucas repetições (< ~15 por grupo) use a t de Student (Welch) no lugar do 2. Para pares, calcule a
+  diferença de cada par e o intervalo da média delas. Para medianas, percentis ou resultados de um
+  cálculo longo, use bootstrap.
+- Intervalo que inclui o zero: "os dados não distinguem A de B", não "A é igual a B". Dê o intervalo: ele
+  mostra o tamanho da diferença que ainda é possível.
+- Intervalo que exclui o zero: diga também se o tamanho importa na prática.
+- Não combine os extremos de dois intervalos nem julgue pela sobreposição: isso exagera a incerteza.
+- **Um só valor por caso:** não há intervalo. Diga isso, use a variação de casos equivalentes só como
+  ordem de grandeza e sugira repetir.
+- Pontos com linhas ligadas (mesma pessoa, mesma turma, instantes vizinhos) não valem como repetições
+  independentes.
 - Com a mesma semente nos dois casos (comparação pareada), diferenças pequenas são mais
   confiáveis que com sementes independentes, porque o ruído é em grande parte o mesmo.
-- Estimativas de ferramenta (potência, timing) têm erro próprio; diferenças de poucos por cento
-  entre estimativas não são medidas de bancada.
+- Estimativas e modelos têm erro próprio, que repetir não revela; diferenças de poucos por cento entre
+  estimativas não valem como medida.
 
 ## 5. Como relatar
 

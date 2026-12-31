@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: replicas-diferenca-e-dois-picos
+expected_outcome: |
+  Adubo A: +5 cm sobre o controle, IC 95 % da diferença de cerca de 1,6 a 8,3 cm: diferença real, embora
+  menor que o desvio padrão (8 cm). Adubo B: média igual à do controle (IC de cerca de -3,4 a 3,6), mas com
+  dois grupos separados (perto de 42 e 59 cm, nenhum vaso entre 47 e 53). A figura mostra os pontos ou a forma.
+context:
+  scaffold_script: place-files.sh

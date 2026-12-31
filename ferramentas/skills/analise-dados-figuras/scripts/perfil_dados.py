@@ -3,11 +3,14 @@
 Perfil rápido de uma tabela de resultados (CSV, TSV, TXT/DAT ou Excel).
 
 Mostra: tamanho, colunas com tipo, únicos e faltantes; avisos de leitura (vírgula decimal, texto
-no meio de números, infinitos); colunas constantes; duplicatas pela chave; resumo numérico.
+no meio de números, infinitos); colunas constantes; duplicatas pela chave; frequência das
+categorias; prováveis identificadores e escalas ordinais; resumo numérico.
 Procura candidatos a outlier de duas formas:
-  - nível: distância à mediana em escore robusto (MAD), dentro de cada --grupo;
+  - nível: distância à mediana em escore robusto (MAD), dentro de cada --grupo; em colunas
+    assimétricas, diz quantos candidatos restam em escala log (o resto costuma ser a cauda);
   - vizinhos: com --fator, ponto isolado que foge dos vizinhos ao longo do fator. Pega o valor
     que está na faixa geral, mas é absurdo para a sua posição.
+Só com --grupo, resume cada grupo (n, média, mediana, desvio e % das categorias).
 Com --fator, mostra também buracos na grade, variação entre repetições e tendência.
 
 Uso:
@@ -27,6 +30,11 @@ MIN_GRUPO = 8
 FRACAO_REGIME = 0.2
 MAX_LISTA = 15
 SERIE_LONGA = 200
+MAX_NIVEIS = 12
+MAX_GRUPOS = 20
+MIN_LOG = 20
+NOME_ID = re.compile(r"^(id|c[oó]d(igo)?|cep|cpf|cnpj|matr[ií]cula|uuid)$|^(id|cod)_|_(id|cod)$",
+                     re.IGNORECASE)
 DECIMAL_VIRGULA = re.compile(r"^[+-]?(\d+|\d{1,3}(\.\d{3})+)(,\d+)?([eE][+-]?\d+)?$")
 MILHAR_AMBIGUO = re.compile(r"^[+-]?[1-9]\d{0,2}(,\d{3})+$")
 
@@ -190,6 +198,51 @@ def escore_robusto(x):
     return (desvio / (1.2533 * media)).where(desvio > 0.05 * abs(med), 0.0)
 
 
+def parece_identificador(s, nome):
+    """Número que é nome, não quantidade: nome típico de id, ou 0, 1, 2... uma vez por linha."""
+    if not pd.api.types.is_integer_dtype(s):
+        return False
+    return bool(NOME_ID.search(nome)) or (len(s) >= MIN_LOG and s.is_unique
+                                          and bool((s.diff().dropna() == 1).all()))
+
+
+def parece_ordinal(s):
+    """Inteiros seguidos de 0 ou 1 até no máximo 10, bem repetidos: nota ou Likert."""
+    s = s.dropna()  # um faltante deixa a coluna como float
+    if s.empty or (s % 1 != 0).any():
+        return False
+    n = s.nunique()
+    return bool(3 <= n and s.min() in (0, 1) and s.max() <= 10
+                and n >= s.max() - s.min() and len(s) >= 5 * n)
+
+
+def parece_binaria(s):
+    s = s.dropna()
+    return s.nunique() == 2 and bool(s.isin([0, 1]).all())
+
+
+def frequencias(s, ordenado=False):
+    """Texto com contagem e % dos níveis, ou None se quase todo valor é único."""
+    cont = s.value_counts()
+    if ordenado:
+        cont = cont.sort_index()
+    if cont.empty or len(cont) > max(MAX_NIVEIS, len(s) // 2):
+        return None
+    nome = (lambda k: f"{k:g}") if pd.api.types.is_numeric_dtype(s) else str
+    texto = "; ".join(f"{nome(k)}: {v} ({v / len(s):.0%})" for k, v in cont.iloc[:MAX_NIVEIS].items())
+    resto = len(cont) - MAX_NIVEIS
+    return texto + (f"; ... mais {resto} nível(is)" if resto > 0 else "")
+
+
+def fora_em_log(y, limiar):
+    """Escores dos valores longe da mediana em log; None se log não se aplica."""
+    y = y.dropna()
+    if len(y) < MIN_LOG or (y <= 0).any() or y.skew() <= 1:
+        return None
+    sc = escore_robusto(np.log(y))
+    return sc[sc > limiar]
+
+
 def fora_dos_vizinhos(y, limiar):
     """Índices de y (ordenado pelo fator) que fogem dos vizinhos: (esperado, motivo, escore).
 
@@ -251,7 +304,7 @@ def main(argv=None):
     ap.add_argument("arquivo")
     ap.add_argument("--chave", help="colunas que identificam uma linha, separadas por vírgula")
     ap.add_argument("--grupo", help="coluna(s) que definem grupos comparáveis")
-    ap.add_argument("--fator", help="coluna ordenada (bits, SNR, tempo...) para vizinhos e tendência")
+    ap.add_argument("--fator", help="coluna ordenada (tempo, dose, tamanho...) para vizinhos e tendência")
     ap.add_argument("--limiar", type=float, default=3.5)
     ap.add_argument("--sep", help="separador, se a detecção automática errar")
     ap.add_argument("--aba", help="aba do Excel")
@@ -304,14 +357,37 @@ def main(argv=None):
         print("## Fatores candidatos")
         print("  para --grupo (categorias):", ", ".join(c for c in cat if c not in const) or "-")
         print("  para --fator (números que se repetem):", ", ".join(poucos) or "-")
-        print("  -> confirme quais são fatores e rode de novo com --grupo e --fator: sem eles,"
+        print("  -> confirme quais são fatores e rode de novo com --grupo (e --fator, se houver um"
+              " parâmetro ordenado): sem eles,"
               " configurações diferentes se misturam na busca de outliers.\n")
+
+    niveis = [(c, frequencias(df[c].dropna())) for c in cat if c not in const]
+    if any(t for _, t in niveis):
+        print("## Categorias (contagem e % das respostas)")
+        print("\n".join(f"  {c}: {t}" for c, t in niveis if t), "\n")
+
+    papel = grupos + chave + const + [a.fator]
+    ids = [c for c in num if c not in papel and parece_identificador(df[c], c)]
+    ordinais = [c for c in num if c not in papel + ids and parece_ordinal(df[c])]
+    binarias = [c for c in num if c not in papel and parece_binaria(df[c])]
+    if ids or ordinais or binarias:
+        print("## Números que podem não ser quantidades")
+        if ids:
+            print("  identificador ou índice, fora da busca de outliers:", ", ".join(ids))
+        for c in binarias:
+            print(f"  {c}: sim/não (0 e 1); a média é a proporção -> "
+                  f"{frequencias(df[c].dropna(), ordenado=True)}")
+        for c in ordinais:
+            print(f"  {c}: pode ser escala ordinal ou contagem pequena; veja a distribuição, não só a"
+                  f" média -> {frequencias(df[c].dropna(), ordenado=True)}")
+        print()
 
     if num:
         print("## Resumo numérico")
-        print(df[num].describe().T[["count", "min", "50%", "max"]].to_string(), "\n")
+        print(df[num].describe().T[["count", "min", "25%", "50%", "75%", "max"]].to_string(), "\n")
 
-    medidas = [c for c in num if c not in grupos + chave + const and c != a.fator]
+    medidas = [c for c in num if c not in papel + ids]
+    de_nivel = [c for c in medidas if c not in ordinais + binarias]
     por = grupos[0] if len(grupos) == 1 else grupos
     partes = list(df.groupby(por, dropna=False)) if grupos else [("todas", df)]
     rot = list(dict.fromkeys(chave + grupos + ([a.fator] if a.fator else []) + cat))[:6]
@@ -321,14 +397,34 @@ def main(argv=None):
 
     x, nota = fator_numerico(df, a.fator) if a.fator else (None, None)
 
+    if grupos and not a.fator:
+        print(f"## Resumo por grupo ({', '.join(grupos)})")
+        if len(partes) > MAX_GRUPOS:
+            print(f"  {len(partes)} grupos; mostrados os {MAX_GRUPOS} primeiros")
+        for c in medidas:
+            q = df.groupby(por, dropna=False)[c].describe().head(MAX_GRUPOS)
+            q = q[["count", "mean", "std", "25%", "50%", "75%"]]
+            print(f"  {c}\n" + q.rename(columns={"count": "n", "mean": "média", "std": "desvio"})
+                  .to_string(float_format="{:.4g}".format))
+        for c in cat:
+            if c not in papel and 2 <= df[c].nunique() <= 6:
+                t = pd.crosstab([df[g] for g in grupos], df[c]).head(MAX_GRUPOS)
+                pct = (100 * t.div(t.sum(axis=1), axis=0)).round(1)
+                pct.insert(0, "n", t.sum(axis=1))
+                print(f"  {c} (% dentro do grupo)\n" + pct.to_string())
+        print("  -> desvio é a dispersão dos casos, não a incerteza da média. Para comparar grupos,"
+              " calcule o intervalo da diferença.\n")
+
     print(f"## Candidatos a outlier por nível (escore robusto > {a.limiar:g}"
           + (f", dentro de {grupos}" if grupos else "") + ")")
-    linhas, regimes, seguem = [], {}, set()
+    linhas, regimes, seguem, em_log = [], {}, set(), {}
     for g, sub in partes:
-        for c in medidas:
+        for c in de_nivel:
             sc = escore_robusto(sub[c].astype(float))
             fora = sc[sc > a.limiar]
-            if fora.empty:
+            resta = fora_em_log(sub[c].astype(float), a.limiar)
+            so_log = [] if resta is None else [i for i in resta.index if i not in fora.index]
+            if fora.empty and not so_log:
                 continue
             tende = (x is not None and x.loc[sub.index].nunique() > 2
                      and abs(x.loc[sub.index].rank().corr(sub[c].rank())) >= 0.8)
@@ -338,12 +434,26 @@ def main(argv=None):
                     continue
                 regimes.setdefault(c, []).append(len(fora) / len(sub))
                 continue
+            if resta is not None:
+                antes, depois, baixos = em_log.get(c, (0, [], []))
+                em_log[c] = (antes + len(fora), depois + [i for i in fora.index if i in resta.index],
+                             baixos + so_log)
             obs = "; a série tem tendência, pode ser só a ponta dela" if tende else ""
             linhas += [(c, i, sub.at[i, c], s, obs) for i, s in fora.items()]
     for c, i, v, s, obs in sorted(linhas, key=lambda t: -t[3])[:MAX_LISTA]:
         print(f"  {c} = {v:g} (escore {s:.1f}{obs}) | linha {i}: {ident(i)}")
     if len(linhas) > MAX_LISTA:
         print(f"  ... {len(linhas)} no total; mostrados os {MAX_LISTA} maiores")
+    for c, (antes, depois, baixos) in em_log.items():
+        if len(depois) < antes:
+            quais = f" (linha {', '.join(map(str, depois[:5]))})" if depois else ""
+            print(f"  {c}: distribuição assimétrica; em escala log restam {len(depois)} de {antes}"
+                  f" candidato(s){quais}. Os outros podem ser só a cauda.")
+        for i in baixos[:5]:
+            print(f"  {c} = {df.at[i, c]:g} (só destoa em escala log: pequeno demais?)"
+                  f" | linha {i}: {ident(i)}")
+        if len(baixos) > 5:
+            print(f"  ... {len(baixos)} valores de {c} só destoam em escala log")
     for c, fr in regimes.items():
         onde = f" em {len(fr)} de {len(partes)} grupo(s)" if grupos else ""
         print(f"  {c}: até {max(fr):.0%} das linhas longe da mediana{onde}. Parece outro regime ou"
@@ -351,7 +461,7 @@ def main(argv=None):
     if seguem:
         print(f"  (variam por ordens de grandeza com {a.fator}, veja a tendência: "
               + ", ".join(sorted(seguem)) + ")")
-    if not linhas and not regimes and not seguem:
+    if not linhas and not regimes and not seguem and not em_log:
         print("  nenhum")
     pequenos = [str(g) for g, sub in partes if len(sub) < MIN_GRUPO]
     if pequenos:

@@ -7,7 +7,10 @@
   três"). Num gráfico log, um ponto com zero erros não pode ser plotado: omita e diga, ou marque
   o limite superior.
 - Intervalo de confiança para proporção: Wilson é melhor que a aproximação normal quando k é
-  pequeno. Use-o para barras de erro ou para dizer se duas curvas diferem.
+  pequeno. Use-o para as barras de erro. Para dizer se duas curvas diferem, calcule o
+  intervalo da **diferença**; para uma grandeza lida das curvas (cruzamento, perda em dB), repita o
+  cálculo com contagens sorteadas (bootstrap). Combinar os extremos dos dois intervalos exagera a
+  incerteza.
 - Mesma semente em dois sistemas = comparação pareada: os dois veem o mesmo ruído e o mesmo canal,
   então diferenças pequenas são mais confiáveis. Diga se foi assim.
 - Variação entre condições (canais, cenários) costuma ser maior que o ruído de Monte Carlo:

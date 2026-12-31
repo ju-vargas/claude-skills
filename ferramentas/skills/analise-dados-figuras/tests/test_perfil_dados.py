@@ -164,6 +164,61 @@ class Perfil(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 self.rodar_arquivo(arq, "--aba", "nada")
 
+    # pesquisa: categorias, identificador, escala ordinal e renda com cauda
+    def pesquisa(self, erro=None, fator=1000):
+        import random
+        r = random.Random(3)
+        linhas = ["id,regiao,satisfacao,renda"]
+        for i in range(200):
+            renda = r.lognormvariate(8, 1) if i != erro else r.lognormvariate(8, 1) * fator
+            linhas.append(f"{1000 + 7 * i},{'Norte' if i < 150 else 'Sul'},{r.randint(1, 5)},{renda:.5f}")
+        return self.rodar("\n".join(linhas))
+
+    def test_pesquisa_conta_categorias(self):
+        self.assertIn("regiao: Norte: 150 (75%); Sul: 50 (25%)",
+                      self.secao(self.pesquisa(), "Categorias"))
+
+    def test_pesquisa_id_e_ordinal(self):
+        s = self.secao(self.pesquisa(), "Números que podem não ser quantidades")
+        self.assertIn("outliers: id\n", s)
+        self.assertRegex(s, r"satisfacao: pode ser escala ordinal.*-> 1: .*; 2: .*; 5: ")
+        self.assertNotIn("renda", s)
+
+    def test_nome_parecido_com_id_ou_decimal_continua_medida(self):
+        s = self.rodar("idade,id\n" + "".join(f"{20 + i % 9},{i / 7}\n" for i in range(40)))
+        self.assertNotIn("identificador", s)
+
+    def test_cauda_longa_nao_vira_outlier_em_log(self):
+        s = self.secao(self.pesquisa(), "Candidatos a outlier por nível")
+        self.assertRegex(s, r"renda: distribuição assimétrica; em escala log restam 0 de \d+")
+
+    def test_erro_de_unidade_sobrevive_ao_log(self):
+        s = self.secao(self.pesquisa(erro=60), "Candidatos a outlier por nível")
+        self.assertRegex(s, r"em escala log restam 1 de \d+ candidato\(s\) \(linha 60\)")
+
+    def test_binaria_e_ordinal_nao_viram_outlier(self):
+        s = self.rodar("comprou,nota\n" + "".join(
+            f"{int(i % 10 == 0)},{'' if i == 3 else 1 if i % 25 == 0 else 4 + (i % 8 > 0)}\n"
+            for i in range(200)).replace(",4\n", ",3\n", 5))
+        self.assertIn("nenhum", self.secao(s, "Candidatos a outlier por nível"))
+        s = self.secao(s, "Números que podem não ser quantidades")
+        self.assertIn("comprou: sim/não (0 e 1); a média é a proporção -> 0: 180 (90%); 1: 20 (10%)", s)
+        self.assertRegex(s, r"nota: pode ser escala ordinal.*-> 1: 8 ")
+
+    def test_valor_pequeno_demais_aparece_em_log(self):
+        s = self.secao(self.pesquisa(erro=60, fator=1e-5), "Candidatos a outlier por nível")
+        self.assertRegex(s, r"só destoa em escala log.*linha 60")
+
+    def test_resumo_so_com_grupo(self):
+        s = self.secao(self.rodar("g,y,ok\n" + "A,1,sim\nA,3,não\nB,5,sim\nB,7,sim\n", "--grupo", "g"),
+                       "Resumo por grupo")
+        self.assertRegex(s, r"A +2 +2 ")
+        self.assertRegex(s, r"B +2 +0\.0 +100\.0")
+
+    def test_texto_livre_nao_e_listado(self):
+        s = self.rodar("nota,comentario\n" + "".join(f"{i % 5},frase {i}\n" for i in range(40)))
+        self.assertNotIn("## Categorias", s)
+
     # grade e erros de uso
     def test_buraco_na_grade(self):
         s = self.rodar("g,f,y\nA,1,1\nA,2,2\nB,1,1\n", "--grupo", "g", "--fator", "f")

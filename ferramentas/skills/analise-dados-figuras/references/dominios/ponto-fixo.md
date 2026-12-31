@@ -12,6 +12,8 @@
 - Modos de quantização: truncar (para −∞) introduz viés; arredondar não. Diferenças entre modos
   costumam ser pequenas perto do formato escolhido e grandes perto do limite.
 - Comparação de formatos: o critério costuma ser um limite de perda (por exemplo, distância a
-  uma referência em ponto flutuante) e, entre os que cumprem, o menor custo. Mostre a perda no
-  y, o formato (ordenado por W) no x, a linha do limite, e marque o escolhido.
+  uma referência em ponto flutuante) e, entre os que cumprem, o menor custo. Para mostrar a
+  escolha, perda × custo com a linha do limite e o escolhido marcado. Para explicar o mecanismo, perda
+  × F, com uma série ou painel por I: vários pares (I, F) têm o mesmo W, então uma linha ao longo de W
+  ligaria formatos sem ordem entre si.
 - Formato escolhido deve valer no **pior caso** das condições de interesse, não na média.
