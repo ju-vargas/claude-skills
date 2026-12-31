@@ -5,6 +5,7 @@ import os
 import sys
 import tempfile
 import unittest
+from datetime import datetime, time
 
 import pandas as pd
 
@@ -218,6 +219,119 @@ class Perfil(unittest.TestCase):
     def test_texto_livre_nao_e_listado(self):
         s = self.rodar("nota,comentario\n" + "".join(f"{i % 5},frase {i}\n" for i in range(40)))
         self.assertNotIn("## Categorias", s)
+
+    # armadilhas: o valor parece bom, mas não é o que diz ser
+    def pesos(self):
+        import random
+        r = random.Random(5)
+        linhas = [f"{i},{'Lagoa' if i % 2 else 'Rio'},"
+                  f"{999 if i % 8 == 1 else round(r.gauss(330, 60))},"
+                  f"{-99 if i % 30 == 0 else round(r.gauss(24, 2), 1)}" for i in range(120)]
+        return ["peixe,local,peso,temp"] + linhas
+
+    def test_codigo_de_faltante_nao_vira_cauda(self):
+        s = self.rodar("\n".join(self.pesos()), "--grupo", "local")
+        rep = self.secao(s, "Valor repetido demais")
+        self.assertIn("peso = 999 (máximo) em 15 de 120 linhas (Lagoa: 15 de 60)", rep)
+        self.assertIn("temp = -99 (mínimo) em 4 de 120", rep)
+        nivel = self.secao(s, "Candidatos a outlier por nível")
+        self.assertNotIn("999", nivel)
+        self.assertNotIn("cauda", nivel)
+
+    def test_fim_do_teste_e_valor_repetido_e_nao_gera_outlier(self):
+        falhas = [448, 756, 776, 889, 910, 930, 945]
+        horas = [("X", h) for h in falhas + [1000] * 53] + [("Y", 150 + 47 * i) for i in range(60)]
+        texto = "modelo,horas\n" + "".join(f"{m},{h}\n" for m, h in horas)
+        s = self.rodar(texto, "--grupo", "modelo")
+        self.assertIn("horas = 1000 (máximo) em 53 de 60 linhas de X",
+                      self.secao(s, "Valor repetido demais"))
+        self.assertNotIn("horas = 889", s)
+        self.assertIn("horas = 1000 (no meio) em 53", self.rodar(texto))
+
+    def test_empates_comuns_nao_sao_valor_repetido(self):
+        import random
+        r = random.Random(2)
+        s = self.rodar("y,k\n" + "".join(f"{round(r.gauss(20, 3))},{r.randint(100, 140)}\n"
+                                         for _ in range(300)))
+        self.assertNotIn("Valor repetido demais", s)
+
+    def test_linhas_identicas_sem_chave(self):
+        linhas = self.pesos()
+        s = self.rodar("\n".join(linhas + linhas[1:19]))
+        self.assertIn("18 repetem outra", self.secao(s, "Linhas idênticas"))
+        s = self.rodar("regiao,problema\n" + "Norte,sim\nSul,não\nSul,sim\n" * 20)
+        self.assertNotIn("Linhas idênticas", s)
+        self.assertNotIn("Linhas idênticas", self.rodar("nota\n" + "1\n2\n3\n4\n5\n" * 3))
+        empates = "".join(f"X,{h}\n" for h in list(range(100, 160)) + [1000] * 40)
+        self.assertNotIn("Linhas idênticas", self.rodar("modelo,horas\n" + empates))
+
+    def test_grafias_do_mesmo_nome(self):
+        s = self.rodar("local,sangue,y\n" + "".join(
+            f"{loc},{sg},{i}\n" for i, (loc, sg) in enumerate(zip(
+                ["Rio", "rio", "RIO ", "Reprêsa", "Represa", "São-Luís", "sao luis", "Mar"],
+                ["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"]))))
+        g = self.secao(s, "Grafias diferentes")
+        self.assertRegex(g, r"'Rio' \(1\), 'rio' \(1\), 'RIO ' \(1\)")
+        self.assertIn("'Reprêsa' (1), 'Represa' (1)", g)
+        self.assertIn("'São-Luís' (1), 'sao luis' (1)", g)
+        self.assertNotIn("sangue", g)
+        self.assertNotIn("Mar", g)
+
+    def leituras(self, ausentes):
+        linhas = ["paciente,fase,leitura,pressao"]
+        for i in range(12):
+            for fase in ("antes", "depois"):
+                if fase == "antes" or i not in ausentes:
+                    linhas += [f"P{i:02d},{fase},{k},{(175 if i in ausentes else 140) + i % 5 + k}"
+                               for k in (1, 2, 3)]
+        return "\n".join(linhas)
+
+    def test_casos_sem_uma_das_condicoes(self):
+        s = self.secao(self.rodar(self.leituras({3, 7})), "Casos incompletos")
+        self.assertIn("2 de 12 'paciente' não têm todos os níveis de 'fase': P03 sem depois;"
+                      " P07 sem depois", s)
+        self.assertRegex(s, r"pressao.*incompletos 17\d.*, completos 14\d")
+        self.assertNotIn("Casos incompletos", self.rodar(self.leituras(set())))
+
+    def test_chave_repetida_diz_o_n_e_nao_lista_tudo(self):
+        s = self.secao(self.rodar(self.leituras(set()), "--chave", "paciente,fase"), "Duplicatas")
+        self.assertIn("cada chave aparece 3 vezes", s)
+        self.assertIn("é 24, não 72", s)
+        self.assertLess(len(s.splitlines()), 25)
+
+    def test_tendencia_que_se_inverte_nos_grupos(self):
+        texto = "canal,desconto,valor\n" + "".join(
+            f"{c},{d0 + d},{v0 - 2 * d + (d * 7 + k * 3) % 5}\n"
+            for c, d0, v0 in (("app", 0, 70), ("site", 10, 140), ("loja", 20, 210))
+            for d in range(10) for k in range(4))
+        for args in (["--grupo", "canal"], []):
+            s = self.secao(self.rodar(texto, "--fator", "desconto", *args), "Tendência")
+            self.assertRegex(s, r"valor: a tendência se inverte.*rho = \+0\.\d+; dentro de canal, de -")
+        mesma = texto.replace("app,", "x,").replace("site,", "x,").replace("loja,", "x,")
+        self.assertNotIn("se inverte", self.rodar(mesma, "--fator", "desconto"))
+
+    def test_data_e_sugerida_como_fator(self):
+        s = self.rodar("data,loja,y\n" + "".join(f"2026-01-{i + 1:02d},{'ab'[i % 2]},{i}\n"
+                                                 for i in range(20)))
+        s = self.secao(s, "Fatores candidatos")
+        self.assertRegex(s, r"--grupo \(categorias\): loja\n")
+        self.assertRegex(s, r"--fator .*: data\n")
+
+    def test_excel_com_tipos_misturados_na_mesma_coluna(self):
+        with tempfile.TemporaryDirectory() as d:
+            arq = os.path.join(d, "t.xlsx")
+            pd.DataFrame({"quando": pd.date_range("2026-01-01", periods=40),
+                          "hora": [time(i % 20) for i in range(40)],
+                          "ok": [True, False] * 20,
+                          "misto": [1, "a", datetime(2026, 1, 1), None] * 10,
+                          "y": range(100, 140)}).to_excel(arq, index=False)
+            self.assertRegex(self.rodar_arquivo(arq), r"--fator .*: quando\n")
+
+    def test_datas_com_fusos_diferentes(self):
+        fusos = ["+00:00", "-03:00"]
+        s = self.rodar("q,y\n" + "".join(f"2026-01-{i:02d}T00:00:00{fusos[i % 2]},{i * i}\n"
+                                         for i in range(1, 21)), "--fator", "q")
+        self.assertIn("rho = +1.00", self.secao(s, "Tendência"))
 
     # grade e erros de uso
     def test_buraco_na_grade(self):

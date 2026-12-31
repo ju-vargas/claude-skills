@@ -16,6 +16,21 @@ Use mais de um olhar; cada um pega um tipo de problema.
   padrão são puxados pelo próprio outlier; mediana e MAD não. O script faz isso com `--grupo`.
 - **Cauda ou outlier?** Renda, tempo, tamanho e contagem costumam ter cauda longa: dezenas de "outliers"
   para o mesmo lado são a forma da distribuição. Olhe em escala log; o que ainda destoa ali é candidato.
+- **Valor repetido demais:** muitas linhas com exatamente o mesmo valor, quase sempre o máximo ou o
+  mínimo. Não é cauda nem outlier. Descubra o que é antes de calcular qualquer média:
+
+  | O que pode ser | Pistas | O que fazer |
+  |---|---|---|
+  | Código de faltante (999, −99, −1, 0) | valor impossível ou redondo, longe dos outros; padrão regular | tratar como faltante |
+  | Limite do aparelho ou da escala | vários valores logo abaixo dele | o valor real é maior (ou menor): mediana, se menos da metade está no limite, ou método para censura |
+  | Fim do teste ou do acompanhamento | uma coluna diz se o evento ocorreu | censura: ver `dominios/experimentos.md` |
+  | Preenchimento automático, valor mínimo | um só sistema, canal ou período | perguntar; mostrar o resultado com e sem |
+  | Zero real | faz sentido na área (dias sem chuva) | manter; dizer a % de zeros e analisar o resto à parte |
+
+  Se a conclusão muda conforme a leitura, diga isso junto da resposta, não numa nota no fim.
+- **Nomes e linhas repetidos:** "Rio", "rio" e "RIO " são três grupos para o computador. Unifique, mas
+  confira antes se a diferença significa algo (A+ e A−, m e M). Linha idêntica em todas as colunas,
+  incluindo a que identifica o caso, costuma ser exportação dobrada e infla o n.
 - **Resíduo de um modelo esperado:** ajuste o que a teoria ou a experiência prevê (linear na dose,
   proporcional ao tamanho, constante entre condições) e olhe os resíduos. Um ponto pode estar
   dentro da faixa geral e ser absurdo para a sua posição na grade.
@@ -64,6 +79,10 @@ Nunca remova um ponto em silêncio. Se ficar fora da figura, diga onde e por qu�
 - **Mudança de regime:** joelho (a partir de onde aumentar o fator não ajuda), saturação, degrau
   (troca de regra ou de tecnologia), cruzamento entre duas séries (a partir de que valor B passa A). Dê o valor
   do fator onde isso acontece.
+- **Efeito de uma ação (campanha, regra, troca de máquina):** a média de antes contra a de depois conta
+  como efeito o que já vinha subindo. Prolongue a tendência anterior e compare com ela: houve degrau ou
+  mudança de inclinação na data? Desconte o ciclo (dia da semana, mês) e teste outros inícios para a
+  tendência. Sem um grupo que não passou pela ação, diga que outra causa na mesma data é possível.
 - **Ajuste com poucos pontos:** não extrapole além da grade; diga quantos pontos sustentam a
   tendência.
 

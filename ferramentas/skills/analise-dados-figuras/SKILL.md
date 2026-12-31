@@ -78,6 +78,10 @@ só `--grupo`: sai o resumo de cada grupo, com n e % das categorias. `--chave` p
   condição), converta antes para uma linha por observação, num arquivo novo, sem tocar no original.
 - Coluna assimétrica (renda, tempo, população): muitos "outliers" de um lado só costumam ser a cauda.
   O script diz quantos restam em escala log.
+- **Valor repetido demais, linhas idênticas, grafias diferentes e casos incompletos** mudam a conclusão,
+  não só o acabamento. Resolva cada um numa cópia dos dados, diga o que fez e refaça a conta do outro
+  jeito quando a escolha for discutível (999 é "não medido" ou o limite da balança?). O que fazer em cada
+  caso está na seção 1 de [outliers-e-tendencias.md](references/outliers-e-tendencias.md).
 - Se o pandas não estiver disponível, faça o mesmo perfil com o que houver e diga isso.
 
 Depois, responda (por escrito, se for um relatório):
@@ -95,8 +99,11 @@ Depois, responda (por escrito, se for um relatório):
   comparam por taxa, com o n à vista.
 - **Unidades e escalas.** g ou mg? Reais de que ano? Porcentagem ou ponto percentual? Linear ou dB? Se
   não estiver no cabeçalho, procure na fonte da tabela ou pergunte.
-- **Grade ou cobertura.** O cruzamento de fatores está completo? Quem ou o que ficou de fora? Uma
-  comparação só é justa entre casos que diferem em um fator.
+- **Grade ou cobertura.** O cruzamento de fatores está completo? Quem ou o que ficou de fora, e era
+  diferente dos outros? O primeiro e o último período estão inteiros? Uma comparação só é justa entre
+  casos que diferem em um fator.
+- **O valor é a medida ou só um limite dela?** "Até o fim do teste", "acima de 1000" e "abaixo do
+  detectável" dizem que o valor real é maior ou menor que o anotado: a média da coluna engana.
 - **Consistência interna.** Partes somam o total? Valores estão na faixa possível (porcentagem ≤ 100,
   idade ≥ 0)? Há linhas duplicadas com valores diferentes?
 - **Procedência.** De onde veio cada número (instrumento, formulário, ferramenta, versão, medido ou
@@ -119,6 +126,8 @@ mas cresce menos". Tire da figura toda variável que não está na afirmação. 
 | Desvio de uma referência | variação sobre o ano anterior; ganho sobre o método-base |
 | Compromisso / decisão | custo × qualidade; menor dose que cumpre o limite |
 | Padrão no espaço | incidência por município |
+| Tempo até um evento | vida útil; tempo até a cura; cancelamento |
+| Efeito de uma ação no tempo | pedidos antes e depois da campanha |
 | Incerteza de uma estimativa | diferença entre médias com intervalo |
 
 Se houver mais de uma afirmação importante, são mais figuras (ou painéis com o mesmo eixo), não
@@ -169,7 +178,8 @@ O essencial:
   de doença pedem taxa por habitante; valores de anos diferentes, correção pela inflação; tempo com
   entradas diferentes, tempo por item; potência com durações diferentes, energia.
 - **Separe os grupos antes de crer no total.** Uma tendência geral pode sumir ou se inverter dentro dos
-  grupos (paradoxo de Simpson). Correlação não é causa.
+  grupos (paradoxo de Simpson); com `--fator`, o script avisa quando isso acontece com uma coluna da
+  tabela. Correlação não é causa.
 
 ## 5. Conhecimento da área
 

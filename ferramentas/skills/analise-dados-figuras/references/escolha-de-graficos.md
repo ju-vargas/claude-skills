@@ -70,6 +70,8 @@ que faz sentido somar: nunca médias, medianas ou taxas.
 | x ordenado, série densa | só a linha, com rótulo no fim | mediana móvel sobre os dados em cinza |
 | Muitas séries | uma destacada, as outras em cinza | pequenos múltiplos |
 | Duas medidas no mesmo tempo | dois painéis empilhados com o mesmo x | dispersão ligada, com direção e datas marcadas |
+| Efeito de uma ação numa data | série com a data marcada e a tendência anterior prolongada, com faixa | grupo com e sem a ação, se houver |
+| Tempo até falha, cura ou cancelamento | curva de sobrevivência em degraus, até onde cada grupo foi observado, com o n em risco | barras com a fração que resiste até um tempo comum, para público leigo |
 | Ciclo (hora × dia, mês × ano) | mapa de calor | uma linha por ciclo; decomposição em tendência, ciclo e resto |
 
 Só ligue pontos com linha se cada um tem um antes e um depois. Se dois casos caem no mesmo x (dois
@@ -103,6 +105,7 @@ Ponha escala e norte.
 | Categoria sem ordem | região, espécie, marca | posição, cor qualitativa, forma | ordene pelo valor, não pelo alfabeto |
 | Categoria com ordem | Likert, faixa etária, escolaridade | posição, cor sequencial | mantenha a ordem natural; média só com ressalva |
 | Tempo | data, hora | posição no x | buraco não é zero |
+| Tempo até um evento | horas até falhar, dias até a alta | posição, curva em degraus | sem o evento, o valor é um mínimo; não use a média |
 | Local | município, coordenada | mapa | pergunte se a posição importa mesmo |
 | Identificador | id, CPF, código postal | nenhum | não é medida: não resuma nem procure outlier |
 | Texto livre | comentários | classifique em categorias e conte | nuvem de palavras não permite comparar |
