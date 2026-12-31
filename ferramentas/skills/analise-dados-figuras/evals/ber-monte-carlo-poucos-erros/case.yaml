@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: ber-monte-carlo-poucos-erros
+expected_outcome: |
+  Diferença de cerca de 1,5 dB em 10^-4; em 10^-5 avisa que há poucos erros (menos de ~10 a 15) e que o valor é pouco confiável; pontos com zero erros não são plotados como zero; y em log; linha na BER-alvo.
+context:
+  scaffold_script: place-files.sh

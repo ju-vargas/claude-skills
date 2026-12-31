@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: ponto-fixo-sem-manual
+expected_outcome: |
+  Escolhe I=4, F=11, RND, WRAP (W=15); explica que I=3 tem overflow (precipício no WRAP, piso no SAT) e que TRN precisa de um bit a mais; percebe que não há manual de figuras e propõe criar um ou diz que usou padrões provisórios; figura com perda x formato, linha de 0,5 dB e o escolhido marcado.
+context:
+  scaffold_script: place-files.sh

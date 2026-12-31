@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: potencia-fpga-baixo-consumo
+expected_outcome: |
+  Análise com números: estática domina, energia por resultado favorece a paralela, serial não cumpre o prazo de 1 µs, sistolica W=24 é estimativa vectorless (outlier de procedência), degrau de DSP em W=28; figura segue o manual (inglês, cores e marcadores das arquiteturas, png+pdf+csv).
+context:
+  scaffold_script: place-files.sh

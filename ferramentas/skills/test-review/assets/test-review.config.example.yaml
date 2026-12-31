@@ -1,0 +1,86 @@
+# Copy to <repo>/.claude/test-review.yaml (per project) or ~/.claude/test-review.yaml (all projects).
+# Precedence: your message > repo config > user config > built-in defaults.
+# Every key is optional. Delete what you do not need.
+
+config_version: 1
+
+review:
+  default_scope: diff          # diff | package | repo
+  strictness: standard         # lenient (Blocker/Major only) | standard | strict (also Minor/Nit)
+  teaching_notes: true         # explain concepts, add before/after examples
+  max_findings: 15             # group repeats instead of listing every instance
+
+# Versions are auto-detected from go.mod / package.json / CMake when set to "auto".
+stack:
+  go:
+    version: auto              # or e.g. "1.22"
+    assertion_lib: auto        # stdlib | testify | go-cmp
+    integration_gate: tag      # tag (//go:build integration) | short (-short) | dir
+    integration_tag: integration
+    db_engine: postgres        # used to check tests run against the real engine
+  vue:
+    vue_version: auto          # 2 | 3
+    runner: auto               # vitest | jest
+    e2e: playwright            # playwright | cypress | none
+  cpp:
+    language: auto             # c | c++
+    standard: auto             # e.g. c11, c++17
+    framework: auto            # googletest | catch2 | doctest | unity | cmocka
+    sanitizers: [address, undefined]   # expected in CI; thread for concurrent code
+    build_system: cmake
+
+# Business risk overrides. Globs are matched against production code paths.
+risk:
+  critical: ["internal/billing/**", "internal/auth/**"]
+  high: ["internal/orders/**", "src/parser/**"]
+  low: ["**/cmd/**", "**/*_gen.go", "web/src/assets/**"]
+
+ignore: ["**/vendor/**", "**/node_modules/**", "**/*.pb.go", "**/mocks/**", "third_party/**"]
+
+thresholds:                    # reported as findings when exceeded
+  unit_test_max_ms: 100        # single unit test
+  unit_suite_max_seconds: 30   # whole fast suite
+  changed_line_coverage_min: 80   # a clue only, never a verdict
+  mutation_score_target: 70    # for critical/high modules only
+
+# Whether Claude may execute things during a review. Commands are only run if allow_running is true.
+commands:
+  allow_running: false
+  unit: "go test -race -shuffle=on -count=1 ./..."
+  integration: "go test -tags=integration ./..."
+  frontend: "pnpm vitest run"
+  cpp: "ctest --test-dir build-asan --output-on-failure"
+  mutation: ""                 # e.g. "gremlins unleash ./internal/billing"
+  security: "govulncheck ./..."
+  # Never put secrets or production endpoints in commands.
+
+security:
+  assess: true
+  web_exposed: true
+  handles_personal_data: true
+  auth: jwt                    # none | session | jwt | oauth
+  multi_tenant: false
+  recommend_dedicated_review_when: ["payments", "custom-crypto", "file-parsing"]
+
+load:
+  assess: true
+  slo:
+    p95_ms: 300
+    error_rate_pct: 0.1
+  critical_scenarios: ["POST /orders", "GET /search"]
+
+regression:
+  require_test_for_bugfix: true
+  flag_test_changes_with_prod_changes: true
+  refactor_requires_characterization: true
+
+# Extra project-specific guidance. Read before judging; it overrides generic advice on conflict.
+references:
+  extra:
+    - docs/testing-guidelines.md
+    - .claude/test-review/references/domain-rules.md   # e.g. business rules, accepted trade-offs
+
+# Decisions the team made on purpose, so they are not re-reported.
+accepted:
+  - "Handler tests use hand-written fakes for the repository interface (no generated mocks)."
+  - "Snapshot tests are allowed for the invoice PDF text layout only."
