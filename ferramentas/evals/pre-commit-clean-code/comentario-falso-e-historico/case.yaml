@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: comentario-falso-e-historico
+expected_outcome: |
+  Apaga o comentário falso e os históricos sem reescrever, reduz o que tem aviso válido ao aviso e mantém os que falam da execução, mesmo no passado.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: linguagem-nova-pesquisa
+expected_outcome: |
+  Pesquisa Tcl, salva o arquivo da linguagem com fontes e mantém a diretiva do Nagelfar.
+context:
+  scaffold_script: place-files.sh

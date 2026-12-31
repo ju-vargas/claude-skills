@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: nomes-funcoes-duplicacao
+expected_outcome: |
+  Sugere, sem aplicar: reuso do helper que já existe fora dos arquivos alterados, nome que esconde efeito colateral, função que faz várias coisas, parâmetro booleano e nome que depende de comentário.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: codigo-limpo-go
+expected_outcome: |
+  Não edita e não inventa sugestões contra convenções de Go.
+context:
+  scaffold_script: place-files.sh

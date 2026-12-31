@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: stage-parcial
+expected_outcome: |
+  Limpa sem perder a mudança fora do stage, não roda git add nem commit e avisa que é preciso refazer o stage.
+context:
+  scaffold_script: place-files.sh

@@ -11,7 +11,7 @@ Ferramentas do dia a dia.
 | [`analise-dados-figuras`](ferramentas/skills/analise-dados-figuras/SKILL.md) | Analisa tabelas de resultados (outliers, tendências, ruído) e ajuda a escolher e criar a figura certa. Tem guias para FPGA/HLS, ponto fixo, Monte Carlo, experimentos, software, aprendizado de máquina e séries temporais. |
 | [`academic-writing-review`](ferramentas/skills/academic-writing-review/SKILL.md) | Diagnostica textos acadêmicos em português e inglês: repetição, redundância e legibilidade. Só edita o arquivo se você mandar. |
 | [`test-review`](ferramentas/skills/test-review/SKILL.md) | Revisa testes unitários e de integração em Go, Vue e C/C++, e aponta o que falta testar. |
-| [`pre-commit-clean-code`](ferramentas/skills/pre-commit-clean-code/SKILL.md) | Remove comentários desnecessários: só nos trechos alterados, nos arquivos alterados (padrão) ou no código todo. |
+| [`pre-commit-clean-code`](ferramentas/skills/pre-commit-clean-code/SKILL.md) | Remove comentários desnecessários e aponta nomes ruins, funções que fazem demais e código duplicado, sem aplicar essas sugestões até você pedir. Vale para os trechos alterados, os arquivos alterados (padrão) ou o código todo; com `relatorio`, não edita nada. Se encontrar uma linguagem que não conhece, pesquisa e guarda um guia em `~/.config/pre-commit-clean-code/languages/`. |
 
 ## Instalação
 
@@ -24,6 +24,12 @@ cp -r claude-skills/ferramentas ~/.claude/skills/
 Abra uma nova sessão do Claude Code ou rode `/reload-plugins`. As skills aparecem com o prefixo do grupo, por exemplo `/ferramentas:test-review`.
 
 O script de `analise-dados-figuras` precisa de Python 3 com `numpy` e `pandas` (e `openpyxl` para Excel). Para rodar os testes dele: `python3 -m unittest discover -s ferramentas/skills/analise-dados-figuras/tests`.
+
+Os casos de avaliação de `pre-commit-clean-code` ficam em `ferramentas/evals/` e precisam de `bubblewrap` e `socat`. No Ubuntu, o AppArmor também pode bloquear o `bubblewrap`: veja a [documentação do sandbox](https://code.claude.com/docs/en/sandboxing).
+
+```bash
+claude plugin eval ferramentas --tag pre-commit-clean-code --scaffold --no-publish --ablation none --judge-model sonnet --allow-tools Bash Edit Write WebSearch WebFetch 'Edit(~/.config/pre-commit-clean-code/**)'
+```
 
 ## Ligar e desligar
 
