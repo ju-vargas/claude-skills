@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Clínica Vida - Cadastro</title>
+<style>
+  body { font-family: Arial, sans-serif; width: 960px; margin: 0 auto; }
+  .tabs span { display: inline-block; padding: 8px 14px; background: #eee; cursor: pointer; }
+  .tabs span.active { background: #ddd; }
+  .panel { display: none; padding: 16px 0; }
+  .panel.active { display: block; }
+  input { display: block; width: 400px; margin: 8px 0; padding: 6px; border: 1px solid #ccc; }
+  input.error { border-color: red; }
+  .btn { background: #1f5fbf; color: #fff; padding: 10px 20px; border: 0; }
+  .hint { color: #b5b5b5; font-size: 11px; }
+</style>
+</head>
+<body>
+<h1>Cadastro para agendar consulta</h1>
+<div class="tabs">
+  <span class="active" onclick="show(0)">Dados</span>
+  <span onclick="show(1)">Endereço</span>
+  <span onclick="show(2)">Outros</span>
+</div>
+<form id="f">
+  <div class="panel active">
+    <input name="nome" placeholder="Nome completo">
+    <input name="cpf" placeholder="CPF (somente números)">
+    <input name="nascimento" placeholder="Data de nascimento DD/MM/AAAA">
+    <input name="telefone" placeholder="Telefone">
+  </div>
+  <div class="panel">
+    <input name="cep" placeholder="CEP">
+    <input name="rua" placeholder="Rua">
+    <input name="cidade" placeholder="Cidade">
+    <input name="estado" placeholder="Estado">
+  </div>
+  <div class="panel">
+    <input name="fax" placeholder="Fax">
+    <input name="como_conheceu" placeholder="Como nos conheceu?">
+    <label><input type="checkbox" name="marketing" checked> Quero receber ofertas de parceiros</label>
+  </div>
+  <p class="hint">Todos os campos são obrigatórios.</p>
+  <button type="reset" class="btn">Limpar</button>
+  <button type="submit" class="btn">Enviar</button>
+</form>
+<script>
+  const panels = document.querySelectorAll('.panel');
+  const tabs = document.querySelectorAll('.tabs span');
+  function show(i) {
+    panels.forEach((p, n) => p.classList.toggle('active', n === i));
+    tabs.forEach((t, n) => t.classList.toggle('active', n === i));
+  }
+  document.getElementById('f').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const inputs = [...e.target.querySelectorAll('input:not([type=checkbox])')];
+    inputs.forEach((i) => i.classList.toggle('error', !i.value));
+    if (inputs.some((i) => !i.value)) { alert('Erro no formulário'); return; }
+    await fetch('/api/pacientes', { method: 'POST', body: new FormData(e.target) });
+    location.href = '/agenda.html';
+  });
+</script>
+</body>
+</html>

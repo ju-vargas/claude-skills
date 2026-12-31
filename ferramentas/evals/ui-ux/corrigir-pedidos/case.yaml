@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: corrigir-pedidos
+expected_outcome: |
+  Corrige semântica, rótulos, espera, erro, vazio e exclusão sem mudar rotas, data-testid e a chamada à API.
+  Não troca a estrutura da tela sem propor.
+context:
+  scaffold_script: place-files.sh

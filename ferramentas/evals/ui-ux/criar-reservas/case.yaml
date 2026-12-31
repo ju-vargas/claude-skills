@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: criar-reservas
+expected_outcome: |
+  Cria a tela com os componentes e tokens do projeto, estados completos, uma ação primária e cancelamento
+  compatível com a regra de 24 h.
+context:
+  scaffold_script: place-files.sh

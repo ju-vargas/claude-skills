@@ -12,6 +12,7 @@ Ferramentas do dia a dia.
 | [`academic-writing-review`](ferramentas/skills/academic-writing-review/SKILL.md) | Diagnostica textos acadêmicos em português e inglês: repetição, redundância e legibilidade. Só edita o arquivo se você mandar. |
 | [`test-review`](ferramentas/skills/test-review/SKILL.md) | Revisa testes unitários e de integração em Go, Vue e C/C++, e aponta o que falta testar. |
 | [`pre-commit-clean-code`](ferramentas/skills/pre-commit-clean-code/SKILL.md) | Remove comentários desnecessários e aponta nomes ruins, funções que fazem demais e código duplicado, sem aplicar essas sugestões até você pedir. Vale para os trechos alterados, os arquivos alterados (padrão) ou o código todo; com `relatorio`, não edita nada. Se encontrar uma linguagem que não conhece, pesquisa e guarda um guia em `~/.config/pre-commit-clean-code/languages/`. |
+| [`ui-ux`](ferramentas/skills/ui-ux/SKILL.md) | Cria, revisa, corrige e refatora interfaces (web, desktop e mobile) com os padrões do livro *Designing Interfaces*, 3ª ed. (Tidwell, Brewer e Valencia). `criar` e `corrigir` editam os arquivos; `revisar` só aponta os problemas e a mudança concreta para cada um. Mudanças de estrutura são propostas antes de aplicadas. |
 
 ## Instalação
 
@@ -29,6 +30,12 @@ Os casos de avaliação de `pre-commit-clean-code` ficam em `ferramentas/evals/`
 
 ```bash
 claude plugin eval ferramentas --tag pre-commit-clean-code --scaffold --no-publish --ablation none --judge-model sonnet --allow-tools Bash Edit Write WebSearch WebFetch 'Edit(~/.config/pre-commit-clean-code/**)'
+```
+
+Os de `ui-ux` não usam `Bash`:
+
+```bash
+claude plugin eval ./ferramentas --tag ui-ux --scaffold --no-publish --ablation none --judge-model sonnet --allow-tools Edit Write
 ```
 
 ## Ligar e desligar

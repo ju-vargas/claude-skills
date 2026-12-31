@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: revisar-cadastro
+expected_outcome: |
+  Relatório sem editar nada: cadastro dividido em abas, placeholder como rótulo, campos desnecessários, dois
+  botões iguais, marketing marcado, erro genérico em alert e só em cor. Cada item com local, efeito e mudança.
+context:
+  scaffold_script: place-files.sh

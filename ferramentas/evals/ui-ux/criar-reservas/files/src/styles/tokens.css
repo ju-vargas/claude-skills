@@ -1,0 +1,12 @@
+:root {
+  --space-s: 0.5rem;
+  --space-m: 1rem;
+  --space-l: 2rem;
+  --color-text: #1c2330;
+  --color-muted: #565f70;
+  --color-surface: #ffffff;
+  --color-border: #767c89;
+  --color-accent: #1f5fbf;
+  --color-danger: #b3261e;
+  --tap: 48px;
+}
