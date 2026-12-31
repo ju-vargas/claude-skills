@@ -2,7 +2,8 @@
 
 Use quando o projeto não tem um manual. Pergunte ao usuário as decisões da seção 1, preencha e
 salve o manual na pasta do código das figuras (por exemplo `MANUAL_GRAFICOS.md`). Depois, toda
-entidade nova ganha uma linha no manual antes de entrar numa figura.
+entidade nova precisa de uma regra: proponha-a ao usuário e só a escreva no manual com a aprovação
+dele. Até lá, use uma codificação neutra (cinza, marcador simples) para o item novo.
 
 ## 1. Perguntas para o usuário
 
@@ -33,7 +34,7 @@ entidade nova ganha uma linha no manual antes de entrar numa figura.
 # Manual de figuras
 
 Uma cor (ou marcador, ou textura) tem um só significado em todas as figuras. Antes de criar uma
-figura nova, procure aqui a entidade; se não existir, acrescente a regra antes de usar.
+figura nova, procure aqui a entidade; se não existir, proponha a regra e espere a aprovação.
 
 ## 1. Regras gerais
 - Idioma: ... ; separador decimal: ...

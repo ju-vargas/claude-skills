@@ -60,7 +60,7 @@ go vet ./...
 go test ./...                                  # baseline
 go test -race -shuffle=on -count=3 ./...       # reliability and order independence
 go test -cover -coverprofile=cover.out ./... && go tool cover -func=cover.out
-go test -run '^$' -fuzz=Fuzz -fuzztime=30s ./pkg   # only for packages that have Fuzz targets
+go test -run '^$' -fuzz='^FuzzParse$' -fuzztime=30s ./pkg   # one package and one Fuzz target per run
 go test -tags=integration ./...                # when integration tests exist
 govulncheck ./...                              # dependency vulnerabilities (security section)
 ```

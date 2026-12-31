@@ -1,6 +1,6 @@
 # Regression protection and AI-assisted refactoring
 
-The user relies heavily on AI for development. The core risk: an AI refactor or feature change keeps the tests green by changing the tests, or changes behavior in places no test watches. This file defines how to review for that and how to prepare before a refactor.
+The core risk, especially when AI writes much of the code: a refactor or feature change keeps the tests green by changing the tests, or changes behavior in places no test watches. This file defines how to review for that and how to prepare before a refactor.
 
 ## Contents
 1. Review a change for test tampering
@@ -48,7 +48,7 @@ For web servers, a recorded set of request/response pairs against the real handl
 For each bug fix, require a test that **fails on the old code and passes on the new**: write/see it fail first (red), then the fix (green). Name it after the symptom or issue ID. Check that it reproduces the real cause and not just the one input that was reported (add the neighboring boundary cases). A bug fix without such a test is a Major finding.
 
 ## 5. API and contract regression
-- Backend: tests (or generated checks) that lock response shapes, status codes, and error formats; OpenAPI diff tooling (e.g. oasdiff) or consumer-driven contract tests (Pact) between the Go API and the Vue frontend for breaking changes.
+- Backend: tests (or generated checks) that lock response shapes, status codes, and error formats; OpenAPI diff tooling (e.g. oasdiff) or consumer-driven contract tests (Pact) between the backend and its clients for breaking changes.
 - Database: migration tests (apply on a copy with representative data, then run the integration suite); down/rollback if used.
 - C/C++: ABI/API checks for shared libraries (e.g. `abidiff`), headers compile in C and C++ consumers.
 - Config and feature flags: tests for default values; changed defaults are behavior changes.

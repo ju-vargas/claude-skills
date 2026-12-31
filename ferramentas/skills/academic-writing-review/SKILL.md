@@ -1,371 +1,142 @@
 ---
 name: academic-writing-review
-description: Diagnoses and improves academic writing by identifying repetitive stylistic patterns, unnecessary complexity, redundancy, and readability issues. Use when diagnosing or revising academic texts.
-argument-hint: "[diagnose|revise] [text or file path]"
+description: "Diagnoses academic writing (repetitive stylistic patterns, unnecessary complexity, redundancy, readability) and, only when asked to edit, applies the corrections to the file. Works for texts in Portuguese and English: papers, theses, dissertations, reports, abstracts, LaTeX, Markdown or pasted text. Without an explicit request to edit, it only diagnoses. Use when the user asks to review, diagnose, improve or edit an academic text, or says it sounds artificial, repetitive, heavy or wordy. Triggers in Portuguese: revisar o texto, revisar o capítulo, analisar a escrita, diagnóstico do texto, o texto está repetitivo, artificial ou pesado, melhorar a redação, corrigir o texto do TCC, da dissertação, da tese ou do artigo."
+argument-hint: "[diagnose|edit] [text or file path]"
 ---
 
 # Academic Writing Review
 
-## Objective
+## 1. Objective
 
-This skill aims to improve the readability, clarity, and naturalness of academic texts by identifying and correcting excessively repetitive syntactic, rhetorical, and structural patterns.
+Improve the readability, clarity, and naturalness of academic texts by identifying syntactic, rhetorical, and structural patterns that make them predictable, artificially elaborate, redundant, or unnecessarily complex.
 
-The review should identify constructions that make the text predictable, artificially elaborate, redundant, or unnecessarily complex.
+The objective is not to determine whether a text was written by artificial intelligence, but to recognize patterns that impair writing quality, regardless of authorship.
 
-The objective is not to determine whether a text was written by artificial intelligence, but to recognize stylistic patterns that may impair writing quality, regardless of authorship.
-
-The skill must preserve:
-- The original meaning and author's intent.
-- Technical and scientific accuracy.
-- Field-specific terminology.
-- The level of formality appropriate for academic writing.
+Always preserve:
+- The original meaning and the author's intent.
+- Technical and scientific accuracy, and the degree of certainty of each statement.
+- Field-specific terminology and the formality appropriate for academic writing.
 - The author's voice and stylistic choices that do not impair readability.
 
-## 2. General Principles
+## 2. Mode: diagnose or edit
 
-### 2.1. Contextual Evaluation
+Decide the mode before reading the text, and state it in one line.
 
-Do not treat isolated stylistic features as errors. Evaluate their frequency, distribution, and function throughout the text.
+| The user... | Mode | Files |
+|---|---|---|
+| gives a text or path and says nothing else | **Diagnose** (default) | Not modified |
+| asks to review, analyze, evaluate ("revise", "revisar", "analise", "o que acha") | **Diagnose** | Not modified |
+| asks to change the text ("edite", "corrija", "reescreva", "melhore", "simplifique", "encurte", "aplique", "pode mudar"; edit, fix, rewrite, improve, shorten), or passes `edit` | **Edit** | Edited in place |
+| approves a diagnosis already given ("aplique", "pode aplicar os itens 1 e 3") | **Edit**, only the approved findings | Edited in place |
 
-A construction should only be flagged when its repetition or inappropriate use produces:
-- Unnecessary syntactic complexity.
-- Redundancy.
-- An artificial or excessively uniform rhythm.
-- Predictable argumentative progression.
-- Difficulty understanding the text.
+"Revise"/"revisar" alone is ambiguous, so it means diagnose: a diagnosis can always be applied afterwards, while an unwanted edit has to be undone. End every diagnosis by offering to apply the findings.
 
-Do not eliminate linguistic features simply because they appear in lists of characteristics frequently associated with AI-generated text.
+In edit mode, pasted text has no file to change: return the revised text in the answer.
 
-### 2.2. Preference for Simplicity
+Follow the language of the conversation in explanations, and the language of the document in excerpts and suggestions.
 
-Prefer direct and natural constructions whenever they preserve the original meaning.
+## 3. References
 
-Prioritize:
-- Direct sentence structures, preferably subject + verb + object.
-- Verbs instead of unnecessary nominalizations.
-- Sentences with clear syntactic structures.
-- Connectors used according to the logical relationship between ideas.
-- Sentence division when information accumulates excessively.
-- Precise technical vocabulary without unnecessary embellishment.
+Read the file for the language of the text before evaluating it. It has the examples and typical expressions for each criterion below:
 
-Avoid:
-- Recurrent syntactic inversions.
-- Excessive front-loading of adverbial modifiers.
-- Connectors at the beginning of sentences when the relationship between ideas is already clear.
-- Explanations that repeat previously presented information.
-- Overly elaborate constructions used to express simple ideas.
+- Portuguese: [references/pt.md](references/pt.md)
+- English: [references/en.md](references/en.md)
 
-### 2.3. Preservation of Academic Writing
+For another language, apply the criteria below and say that there is no specific list for it. If the project has its own writing rules (`CLAUDE.md`, style guide, journal or university template), they take priority over this skill.
 
-Do not confuse simplicity with informality.
+## 4. General principles
 
-The review must maintain the formality, precision, and objectivity expected in scientific writing.
+**Evaluate in context.** Do not treat isolated features as errors. Consider their frequency, distribution, and function. Flag a construction when its repetition or inappropriate use produces unnecessary complexity, redundancy, an artificially uniform rhythm, predictable argumentation, or difficulty understanding the text. The only exception is the corrective contrast (criterion G), which is flagged even when it occurs once.
 
-Do not eliminate:
-- Terminological repetition necessary for precision.
+**Prefer simplicity.** Direct sentences (subject + verb + object), verbs instead of unnecessary nominalizations, connectors only when they express a real logical relationship, sentence division when information accumulates, precise vocabulary without embellishment.
+
+**Do not confuse simplicity with informality.** Keep:
+- Terminological repetition: consistent terms are preferable to synonyms in scientific writing.
 - Connectors that establish important argumentative relationships.
-- Passive constructions when appropriate to the context.
-- Conventional nominalizations used in the field.
+- Passive constructions, when they communicate the procedure or result better.
+- Conventional nominalizations of the field.
 - Long sentences that clearly express complex technical relationships.
+- Qualifications, conditions, and limitations. A shorter sentence is not better if it becomes less precise.
 
-## 3. Diagnostic Criteria
+## 5. Criteria
 
-Evaluate the following patterns throughout the text.
+### Syntactic patterns
 
-### 3.1. Syntactic Patterns
+**A. Sentence-final participial or gerund clauses.** Reduced clauses at the end of a sentence that introduce consequences or conclusions. Check whether the clause adds information or only restates an obvious consequence. Keep those that express a necessary temporal, causal, or technical relationship.
 
-**A. Participial Clauses and Gerund Constructions**
+**B. Excessive nominalization.** Abstract nouns derived from verbs, where the verb would be more direct without changing the meaning.
 
-Identify excessive use of reduced clauses that introduce consequences, explanations, or conclusions at the end of a sentence.
+**C. Excessive or predictable subordination.** Accumulated subordinate clauses, especially chained relative clauses. Check whether the information can be distributed across sentences without losing dependencies or conditions.
 
-Example:
+**D. Inversion and front-loading.** Recurrent adverbial phrases, introductory expressions, and subordinate clauses before the subject. Keep them when they establish focus, context, or contrast.
 
-"The proposed method reduces computational complexity, improving overall performance and enabling faster processing."
+**E. Syntactic uniformity.** Consecutive sentences with the same opening or structure; paragraphs that repeat the same alternation between explanation and conclusion. Do not introduce artificial variation just to diversify.
 
-Check whether the final clause adds relevant information or merely reformulates an obvious consequence.
+### Rhetorical patterns
 
-Consider splitting the sentence or integrating the information into the main clause when this improves clarity.
+**F. Rule of three and mechanical parallelism.** Recurring groups of three elements with the same structure and weight. Do not flag legitimate technical enumerations.
 
-Do not automatically flag gerund or participial constructions that express necessary temporal, causal, or technical relationships.
+**G. Symmetrical contrast.** Recurrent "not only X but also Y", "it is not X, but Y", and equivalents. Check whether the contrast expresses a conceptual distinction or the statement could be direct.
 
-**B. Excessive Nominalization**
-
-Identify unnecessary use of abstract nouns derived from verbs.
-
-Example:
-
-"The implementation of the algorithm enables the reduction of computational complexity."
-
-Alternative:
-
-"Implementing the algorithm reduces computational complexity."
-
-Evaluate whether replacing the nominalization with a verb makes the sentence more direct without changing its meaning.
-
-Do not eliminate conventional nominalizations or those required by scientific terminology.
-
-**C. Excessive or Predictable Subordination**
-
-Identify sentences that accumulate subordinate clauses, particularly relative clauses introduced by "which", "that", and equivalent constructions.
-
-Example:
-
-"The algorithm uses an iterative process, which updates the weights at each step, which allows the method to converge under specific conditions."
-
-Check whether the information can be distributed across independent sentences.
-
-Do not eliminate logical dependencies or conditions necessary for the accuracy of the statement.
-
-**D. Syntactic Inversions and Front-Loading of Modifiers**
-
-Identify recurrent front-loading of adverbial modifiers, introductory expressions, and subordinate clauses.
-
-Example:
-
-"To improve system performance, the proposed method modifies the equalization process."
-
-Alternative:
-
-"The proposed method modifies the equalization process to improve system performance."
-
-Prefer direct sentence structures when they produce a more natural reading.
-
-Do not consider front-loaded constructions inappropriate when they establish focus, context, or contrast.
-
-**E. Syntactic Uniformity**
-
-Identify sequences of sentences with excessively similar grammatical structures.
-
-Look for:
-- Repetition of the same subject–verb structure.
-- Consecutive sentences with similar openings.
-- Paragraphs built around predictable syntactic patterns.
-- Sentences with very similar lengths.
-- Recurrent introductory clauses.
-
-Suggest variations when repetition impairs rhythm or readability.
-
-Do not introduce artificial variation merely to diversify sentence structures.
-
-### 3.2. Rhetorical Patterns
-
-**F. Rule of Three and Mechanical Parallelism**
-
-Identify recurring groups of three elements with similar grammatical structures and rhetorical weight.
-
-Example:
-
-"The method is efficient, reliable, and scalable."
-
-Do not flag legitimate technical enumerations. Only evaluate groupings that appear artificial, redundant, or unnecessarily repeated throughout the text.
-
-**G. Symmetrical Contrast Structures**
-
-Identify recurrent use of constructions such as:
-- "Not only... but also..."
-- "Not just... but..."
-- "Not merely... but..."
-- "Rather than..."
-- "It is not X, but Y."
-
-Check whether the contrast is necessary to express a conceptual distinction or whether the statement could be presented more directly.
-
-Do not eliminate contrasts that are important to the scientific argument.
-
-Also identify the short corrective contrast "X, not Y" (e.g., "Resource usage follows the architecture, not the cycle limit."; "The sample collection is set by the estimation method, not by the hardware."). Unlike the other patterns, flag it even when it occurs only once, if:
-- the contrast oversimplifies, presenting as absolute a dependence that is partial or non-linear; or
+Special case, the short corrective contrast **"X, not Y"**, which assigns a cause by dismissing another. Flag it even when it occurs only once, if:
+- it oversimplifies, presenting as absolute a dependence that is partial or non-linear; or
 - it explains nothing, asserting what drives X without saying how or how much.
 
-Suggest stating the mechanism instead: how X depends on each factor and by how much. Keep the contrast only when it marks a real distinction that the surrounding text explains. A style review cannot verify the technical claim, so when flagging, ask the author to check whether the dismissed factor (Y) truly has no effect.
+Suggest stating the mechanism instead: how X depends on each factor and by how much; or removing the sentence when the following text already shows it. Keep it only when it marks a real distinction that the surrounding text explains. A style review cannot verify the technical claim, so ask the author to check whether the dismissed factor (Y) truly has no effect.
 
-**H. Em Dashes and Parenthetical Insertions**
+**H. Dashes and parenthetical insertions.** Excessive explanations or comments inserted within sentences. Check whether they can be integrated or moved to another sentence. Do not replace all of them automatically.
 
-Identify excessive use of em dashes to introduce explanations, qualifications, or comments within sentences.
+### Cohesion and progression
 
-Check whether the information can be integrated into the sentence or presented in a separate sentence.
+**I. Transitional adverbs and connectors.** Recurrent introductory expressions at the beginning of sentences and paragraphs. Check whether the relationship is necessary, whether it is already clear without the connector, and whether the same one is repeated.
 
-Do not automatically replace all em dashes. Consider their function and the relevant editorial conventions.
+**J. Redundant explanations.** The same idea in consecutive sentences, obvious consequences, reformulations, repeated definitions. Keep what is necessary for rigor or comprehension.
 
-### 3.3. Cohesion and Textual Progression
+**K. Redundant concluding sentences.** Paragraph endings that only restate its content. Not every paragraph needs a conclusion.
 
-**I. Transitional Adverbs and Connectors**
+**L. Generic introductions.** Sentences that announce a topic without information.
 
-Identify recurrent introductory expressions, especially at the beginning of sentences and paragraphs.
+**M. Empty hedging and emphasis.** Expressions that weaken or announce a statement without adding precision. Keep those that express scientific uncertainty, experimental limitations, or conditions of validity.
 
-Examples:
-- Furthermore
-- Moreover
-- Additionally
-- Consequently
-- Therefore
-- Thus
-- Hence
-- Ultimately
-- In this context
-- In this regard
-- As a result
+**N. Artificial signposting.** Recurrent announcements of the structure or upcoming content. Keep those that really help navigation, such as the outline at the end of an introduction.
 
-Check whether:
-- The connector expresses a necessary logical relationship.
-- The relationship between ideas is already clear without it.
-- The same connector appears repeatedly.
-- Paragraphs systematically begin with introductory expressions.
+### Rhythm and readability
 
-Remove unnecessary connectors while preserving those that contribute to argumentative progression.
+**O. Sentence length uniformity.** Sequences of sentences with very similar length and number of clauses. There is no universal ideal length.
 
-**J. Redundant Explanations and Overexplaining**
+**P. Information overload.** Too many independent ideas, definitions, or conditions in one sentence.
 
-Identify explanations that repeat previously presented information or make explicit relationships that readers can already understand from the context.
+**Q. Unnecessary fragmentation.** Very short sentences that interrupt a relationship better expressed in one. Direct writing should not become a mechanical sequence of short sentences.
 
-Look for:
-- Repetition of the same idea in consecutive sentences.
-- Explanations of obvious consequences.
-- Unnecessary reformulations of previous statements.
-- Repeated definitions without a clear need.
-- Explanations that do not contribute additional precision or context.
+## 6. Diagnose
 
-Preserve explanations that are necessary for scientific rigor or reader comprehension.
+Do not modify any file, and do not provide a rewritten version of the whole text. Report only what deserves attention, recurring problems first. Number the findings so the user can choose which to apply. For each one:
 
-**K. Redundant Concluding Sentences**
-
-Identify final sentences that merely summarize or restate the paragraph's content without adding a consequence, interpretation, or relevant transition.
-
-Do not require every paragraph to have a concluding sentence.
-
-**L. Generic Paragraph Introductions**
-
-Identify sentences that generically announce a topic without presenting relevant information.
-
-Example:
-
-"It is important to understand that the proposed method has several advantages."
-
-Prefer directly presenting the relevant information or argument.
-
-**M. Excessive Hedging and Qualification**
-
-Identify the accumulation of expressions that unnecessarily weaken or qualify a statement without adding meaningful precision.
-
-Examples:
-- "It is important to note that..."
-- "It should be noted that..."
-- "It is worth mentioning that..."
-- "It is possible to observe that..."
-- "It should be emphasized that..."
-
-Preserve qualifications that express scientific uncertainty, experimental limitations, or conditions of validity.
-
-**N. Artificial Signposting**
-
-Identify recurrent announcements of the document's structure or upcoming content.
-
-Examples:
-- "In the following section, we will discuss..."
-- "The next step consists of..."
-- "As previously mentioned..."
-- "It is worth discussing..."
-
-Evaluate whether the announcement is necessary to guide the reader or whether the content can be presented directly.
-
-### 3.4. Rhythm and Readability
-
-**O. Sentence Length Uniformity**
-
-Identify sequences of sentences with very similar lengths and limited rhythmic variation.
-
-Consider:
-- Sentence length.
-- Number of clauses per sentence.
-- Distribution of short and long sentences.
-- Repetition of syntactic structures.
-
-Do not establish a universal ideal sentence length. The complexity of the scientific content should determine the appropriate length.
-
-**P. Information Overload**
-
-Identify sentences that present too many independent ideas, definitions, conditions, or consequences within a single sentence.
-
-Evaluate whether splitting the sentence improves comprehension without fragmenting important conceptual relationships.
-
-**Q. Unnecessary Fragmentation**
-
-Identify excessively short sentences that interrupt logical relationships that could be expressed more naturally within a single sentence.
-
-The preference for direct sentences should not result in a mechanical sequence of short sentences.
-
-## 4. Diagnostic Mode
-
-When the user requests a diagnosis, do not modify or rewrite the original text.
-
-Analyze the text according to the criteria in Section 3 and report only problems that genuinely deserve attention.
-
-For each relevant occurrence, provide:
-
-1. Original excerpt.
-2. Identified pattern.
-3. Explanation of why the construction may impair readability.
+1. Location (`file:line`, or the paragraph in pasted text) and original excerpt.
+2. Pattern, with how many times it occurs when it is recurrent. Group repeated occurrences in one finding.
+3. Why it impairs readability here.
 4. Suggested improvement, when applicable.
 
-Prioritize recurring problems over isolated occurrences.
+There is no need to find problems in every category. When the text is adequate, say so.
 
-There is no need to identify problems in every category.
+## 7. Edit
 
-When the text is adequate, state that no relevant patterns requiring changes were identified.
+1. If there was no diagnosis, do one first, internally, and use it to choose what to change.
+2. Edit the file in place, sentence by sentence. Never recreate the whole file. Prefer local changes and keep the paragraph structure when it works.
+3. Do not add explanations, conclusions, connectors, or information absent from the original, and do not remove technical content.
+4. Preserve relationships of cause, consequence, condition, comparison, and contrast.
+5. In LaTeX and Markdown, do not touch equations, `\cite`, `\ref`, `\label`, commands, code blocks, tables of numbers, or direct quotations.
+6. When a correction depends on a technical fact you cannot confirm (as in criterion G), do not edit: list it as a question for the author.
+7. Finish with a short summary: what changed per section (with before/after for the most significant changes) and what was left for the author to decide.
 
-## 5. Revision Mode
+Adapt the intensity to the request. In a light revision, change only what clearly impairs reading. In a stylistic revision, also evaluate how patterns are distributed across the entire text.
 
-When the user requests a revision, propose changes directly to the text.
+Order of priority: (1) clarity and accuracy of meaning; (2) grammar; (3) redundancy; (4) unnecessary complexity; (5) repetitive patterns; (6) rhythm. Readability never takes precedence over scientific accuracy.
 
-Follow these rules:
+## 8. Never
 
-1. Preserve all technical and scientific content.
-2. Maintain terminology, references, citations, and equations.
-3. Prefer local changes instead of complete rewrites.
-4. Preserve the original paragraph structure whenever it works adequately.
-5. Correct repetitive patterns identified during diagnosis.
-6. Do not replace words merely to avoid repetition.
-7. Do not introduce unnecessary connectors or transitional expressions.
-8. Do not add explanations, conclusions, or information absent from the original.
-9. Do not alter the degree of certainty of statements.
-10. Preserve relationships of cause, consequence, condition, comparison, and contrast.
-
-Whenever possible, maintain the original sentence structure and modify only the elements responsible for a lack of clarity or naturalness.
-
-## 6. Restrictions
-
-Never:
 - Attempt to determine whether the text was written by AI.
-- Treat the criteria as a mandatory list of errors.
-- Systematically eliminate specific words or constructions.
-- Replace all long sentences with short ones.
-- Eliminate all sentence-initial connectors.
-- Replace all nominalizations with verbs.
-- Introduce synonyms merely to avoid repetition.
-- Use more elaborate vocabulary than the original.
-- Add rhetorical formulas or symmetrical structures to artificially improve the style.
-- Change scientific claims to obtain simpler syntactic constructions.
-
-## 7. Revision Priorities
-
-When revising a text, follow this order of priority:
-
-1. Clarity and accuracy of meaning.
-2. Grammatical and syntactic correctness.
-3. Elimination of redundancies.
-4. Simplification of unnecessarily complex constructions.
-5. Reduction of repetitive syntactic and rhetorical patterns.
-6. Improvement of rhythm and fluency.
-
-Readability must never take precedence over scientific accuracy.
-
-## 8. General Behavior
-
-Adapt the intensity of the revision to the user's request.
-
-If the user requests a light revision, preserve the original construction even more carefully.
-
-If the user requests a stylistic revision, also evaluate the distribution of patterns across paragraphs and throughout the entire text.
-
-If the user requests only a diagnosis, do not provide a rewritten version as a replacement for the original.
-
-If the user provides specific writing preferences, follow them even when they differ from the general recommendations of this skill.
+- Treat the criteria as a mandatory list of errors, or systematically eliminate a word or construction (all initial connectors, all nominalizations, all long sentences).
+- Introduce synonyms merely to avoid repetition, or vocabulary more elaborate than the original.
+- Add rhetorical formulas or symmetrical structures to improve the style.
+- Change scientific claims to obtain simpler sentences.

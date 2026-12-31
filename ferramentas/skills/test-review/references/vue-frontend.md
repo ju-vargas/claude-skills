@@ -14,7 +14,7 @@ Detect from `package.json`/lockfile: Vue major version (2 vs 3), `@vue/test-util
 ## 1. What to test where
 - **Pure logic** (composables, utilities, store actions/getters, validators, formatters): fast unit tests, no DOM. This is where business rules on the frontend belong. Do not retest the same rules through components.
 - **Components**: test what the user sees and can do (rendered text, enabled/disabled controls, emitted events, navigation), through the component's public surface: props in, DOM and emitted events out.
-- **Integration with the Go API**: verify the frontend's use of the API contract (request shape, handling of 4xx/5xx/timeouts, loading and empty states). Ideally against a shared contract (OpenAPI/JSON schema, or a few contract tests) so frontend and backend cannot drift apart silently.
+- **Integration with the backend API**: verify the frontend's use of the API contract (request shape, handling of 4xx/5xx/timeouts, loading and empty states). Ideally against a shared contract (OpenAPI/JSON schema, or a few contract tests) so frontend and backend cannot drift apart silently.
 - **E2E**: a few critical journeys only.
 
 ## 2. Component test checklist
@@ -24,7 +24,7 @@ Detect from `package.json`/lockfile: Vue major version (2 vs 3), `@vue/test-util
 - Emitted events asserted with payloads (`wrapper.emitted()`), since they are the component's contract.
 - `shallowMount` / stubbing child components isolates but can hide integration bugs; prefer `mount` with real children unless they are heavy or have side effects. Stubs of your own children should be deliberate.
 - **Snapshot tests**: acceptable only for small, stable output. Large DOM snapshots get updated blindly and bake in bugs; flag them and replace with targeted assertions.
-- Security-relevant: user-supplied content rendered via `v-html` (XSS risk) has a test or is removed; auth-dependent routes/guards have tests for unauthenticated and unauthorized users (but remember the real enforcement must be in the Go backend, and is tested there).
+- Security-relevant: user-supplied content rendered via `v-html` (XSS risk) has a test or is removed; auth-dependent routes/guards have tests for unauthenticated and unauthorized users (but remember the real enforcement must be in the backend, and is tested there).
 
 ## 3. Version and tooling notes
 - **Vue 3 + VTU 2**: `mount`/`shallowMount`, `await` interactions (`await wrapper.setValue(...)`, `await trigger('click')`), `flushPromises()` for pending promises; Composition API components tested via behavior, not `setup()` internals.
@@ -36,7 +36,7 @@ Detect from `package.json`/lockfile: Vue major version (2 vs 3), `@vue/test-util
 ## 4. API/network handling
 - Prefer mocking at the network boundary (e.g. MSW) over mocking the API client module, so serialization, headers, and error handling are exercised.
 - Required cases: success, validation error (422/400 with field errors displayed), 401 (redirect/re-login), 403, 404, 5xx, network failure/timeout, slow response (loading state), double submit.
-- Do not hard-code a different response shape than the real backend returns; cross-check with the OpenAPI/Go handler.
+- Do not hard-code a different response shape than the real backend returns; cross-check with the OpenAPI spec or the backend handler.
 
 ## 5. Async and flakiness
 - Every async action is awaited (`await nextTick()`, `await flushPromises()`, `await screen.findBy...`); an un-awaited assertion passes vacuously.
@@ -55,4 +55,4 @@ Playwright/Cypress only for critical journeys against a production-like stack wi
 - Same validation rule tested in unit, component, and E2E.
 - Store state shared across tests.
 - `v-html` with user data and no test or sanitization.
-- Frontend API mocks that disagree with the real Go handler's responses.
+- Frontend API mocks that disagree with the real backend's responses.

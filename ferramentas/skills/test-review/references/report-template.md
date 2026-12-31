@@ -1,6 +1,6 @@
 # Report template
 
-Keep it scannable. Lead with the answer. Use this structure; omit sections that have nothing to say (write "no issues found" for areas you checked). Use plain language, because the reader is new to testing. Cite `path:line`.
+Keep it scannable. Lead with the answer. Use this structure; omit sections that have nothing to say (write "no issues found" for areas you checked). Use plain language; with `teaching_notes` on, the reader may be new to testing. Cite `path:line`.
 
 ```
 # Test review: <scope>

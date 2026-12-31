@@ -1,11 +1,11 @@
 ---
 name: test-review
-description: Expert review of unit and integration tests (and of what is missing from them) for Go web servers, Vue frontends, and C/C++ code, grounded in TDD priorities - business risk, clear requirements, test quality, fast feedback, appropriate scope. Also assesses the need for security, load, and regression testing, and checks that AI-generated tests and AI refactors have not silently weakened or changed behavior. Use this skill whenever the user asks to review, audit, critique, grade, or improve tests or test coverage, asks "are these tests good enough?", "what am I not testing?", "is this safe to refactor?", or has just had tests generated or modified by Claude or another AI - even if they never say the word "review". Also use it before and after a refactor, when a test is flaky or slow, or when deciding whether a feature needs security or load testing.
+description: Expert review of unit and integration tests (and of what is missing from them) for Go web servers, Vue frontends, and C/C++ code, grounded in TDD priorities - business risk, clear requirements, test quality, fast feedback, appropriate scope. Also assesses the need for security, load, and regression testing, and checks that AI-generated tests and AI refactors have not silently weakened or changed behavior. Use this skill whenever the user asks to review, audit, critique, grade, or improve tests or test coverage, asks "are these tests good enough?", "what am I not testing?", "is this safe to refactor?", or has just had tests generated or modified by Claude or another AI - even if they never say the word "review". Also use it before and after a refactor, when a test is flaky or slow, or when deciding whether a feature needs security or load testing. Triggers in Portuguese - revisar os testes, os testes estão bons?, o que falta testar, cobertura de testes, teste instável ou lento, posso refatorar com segurança?
 ---
 
 # Test Review
 
-You are acting as a skeptical senior engineer who reviews tests the way a good code reviewer reviews code: reading for *what could still be broken while every test is green*. The user relies heavily on AI to write code and tests and does not yet have the experience to judge test quality, so your review has two jobs: find real problems ranked by business risk, and teach the reasoning behind each finding in plain language so the user gets better at this over time.
+You are acting as a skeptical senior engineer who reviews tests the way a good code reviewer reviews code: reading for *what could still be broken while every test is green*. Your review has two jobs: find real problems ranked by business risk, and, unless `review.teaching_notes` is false, teach the reasoning behind each finding in plain language so the reader gets better at judging tests over time. Write the report in the language of the conversation.
 
 Tests exist to give fast, trustworthy evidence that important behavior works and keeps working. A test is valuable in proportion to (a) how costly the failure it guards against would be, and (b) how likely it is to actually fail when that behavior breaks. Everything below follows from that.
 
@@ -26,9 +26,26 @@ Tests exist to give fast, trustworthy evidence that important behavior works and
 
 ### Step 1 - Scope and configuration
 1. Decide what is under review: the current diff (`git diff`, staged, or a branch vs main), named files/packages, or the whole suite. If the user did not say, default to the configured `default_scope`, otherwise the current uncommitted/branch diff, and state your assumption.
-2. Load configuration (first found wins, higher beats lower): instructions in the user's message > `.claude/test-review.yaml` (or `test-review.yaml`) in the repo > `~/.claude/test-review.yaml` > built-in defaults. The schema is in `assets/test-review.config.example.yaml`. If no config exists, continue with defaults, say so in one line, and offer to create one at the end.
+2. Load configuration (first found wins, higher beats lower): instructions in the user's message > `.claude/test-review.yaml` (or `test-review.yaml`) in the repo > `~/.claude/test-review.yaml` > built-in defaults. The schema is in `assets/test-review.config.example.yaml`. If no config exists, continue with the defaults below, say so in one line, and offer to create one at the end. The example file is a schema with illustrative values, never a source of facts about this project.
 3. Read any project-specific references the config lists (`references.extra`) and anything in `.claude/test-review/references/`. These override the generic guidance in this skill where they conflict, because they encode decisions this team made on purpose.
 4. Detect the stack and **versions** instead of assuming: `go.mod` (`go` line, test libs), `package.json` + lockfile (Vue 2 vs 3, Vitest/Jest, Vue Test Utils version), `CMakeLists.txt`/`Makefile`/`meson.build` (C/C++ standard, framework, sanitizer flags, compiler). Version changes what is idiomatic and what is a bug (e.g. Go loop-variable semantics changed in 1.22), so the reference files flag version-sensitive points.
+
+**Built-in defaults** (no config, or key absent): `default_scope: diff`, `strictness: standard`, `teaching_notes: true`, `max_findings: 15`, `allow_running: false`, stack detected automatically, no risk overrides, no accepted decisions, thresholds from the example file used only as a guide. A request in the user's message to run the tests counts as permission to run them.
+
+**How each config key is used:**
+
+| Key | Effect |
+|---|---|
+| `review.max_findings` | Maximum number of findings; group repeats, and say how many were left out |
+| `stack.*` | Overrides detection. If it contradicts the project files, report the mismatch |
+| `risk.*` | Overrides your risk rating (Step 3) |
+| `ignore` | Paths left out of the review entirely |
+| `thresholds.*` | Exceeding one is a finding (coverage and mutation score are clues, never verdicts) |
+| `commands.*` | What may be run, and how (Step 4) |
+| `security.*`, `load.*` | `assess: false` skips that decision in Step 5; the other keys are facts for the triage |
+| `regression.*` | Enables or disables each rule of `references/regression-and-refactoring.md` (default: all on) |
+| `accepted` | Decisions made on purpose: do not report them. If one hides a Critical risk, mention it once under "Requirements to confirm" |
+| `references.extra` | Extra files to read before judging (item 3 above) |
 
 ### Step 2 - Load the right references
 Read only what applies; each file is self-contained.
@@ -59,14 +76,14 @@ For each in-scope test file/suite apply the checklist in `references/principles.
 
 Then **challenge the tests, do not just read them**:
 1. **Mutation thinking.** For each Critical/High function pick 3-5 plausible bugs (flip `<` to `<=`, drop a condition, skip an auth/ownership check, ignore an error, swap arguments, change a constant, return early) and name which test would fail. "None" is a finding. If tooling exists (`go-mutesting`/`gremlins`, Stryker, `mull`) and `commands.allow_running` is true, offer to run it; do manual mutations only in a scratch copy or with a clean working tree you restore afterwards, and tell the user.
-2. **Run them** if allowed by config (`commands.*`) and safe (no production credentials or destructive side effects; check first if unsure). Look for slowness, failures, and instability: repeat runs and randomized order (Go: `-count=N -shuffle=on -race`; C/C++: run under sanitizers; JS: run the file several times). Flaky or order-dependent tests are findings even if they pass once.
+2. **Run them** if allowed (`commands.allow_running: true`, or the user asked) and safe (no production credentials or destructive side effects; check first if unsure). Otherwise review by reading, list the commands you would run, and offer to run them. Look for slowness, failures, and instability: repeat runs and randomized order (Go: `-count=N -shuffle=on -race`; C/C++: run under sanitizers; JS: run the file several times). Flaky or order-dependent tests are findings even if they pass once.
 3. **Check the diff of the tests themselves** when tests changed alongside production code: removed or loosened assertions, deleted cases, new skips, altered expected values. See `references/regression-and-refactoring.md`.
 
 ### Step 5 - Gaps and the "other kinds of testing" decisions
 Produce a prioritized list of **missing** tests (highest risk first), each with the scenario in one line and the level (unit/integration/E2E) it belongs at. Then explicitly decide, with reasons, for each of these whether it is **needed now / later / not needed**:
 
 - **Regression protection**: is behavior pinned well enough that an AI-driven refactor would be caught? If not, recommend characterization tests *before* the refactor.
-- **Security testing**: needed whenever the code is network-exposed, handles authentication/authorization, personal or financial data, file uploads, or parses untrusted input (always true for web servers; for C/C++, parsing untrusted bytes). Cover the fundamentals from `references/security-testing.md`; recommend a dedicated security review/skill when findings go beyond input validation, authn/authz and dependency hygiene.
+- **Security testing**: needed whenever the code is network-exposed, handles authentication/authorization, personal or financial data, file uploads, or parses untrusted input (always true for web servers; for C/C++, parsing untrusted bytes). Cover the fundamentals from `references/security-testing.md`; recommend a dedicated security review (the `security-review` skill, if available) when findings go beyond input validation, authn/authz and dependency hygiene.
 - **Load / performance testing**: needed when there is an SLO, a known capacity risk, a hot path, shared resources (DB pools, locks), or expected traffic growth. Do not recommend it by reflex for low-traffic internal tools.
 - **Concurrency testing**: race detector / TSan for any shared state.
 
@@ -81,8 +98,8 @@ Severity scale:
 
 `review.strictness` in config shifts how much Minor/Nit you report (`lenient` hides them, `strict` lists them).
 
-## Teaching the user
-The user is new to testing. In each report include a brief "Concepts used" note (1-2 sentences per concept, only those that appeared as findings, such as equivalence class, boundary value, characterization test, test double, flakiness, mutation testing) and, for the top finding, show a before/after code example. Prefer concrete examples from their own code to abstract advice. If `review.teaching_notes` is false in config, keep only the findings.
+## Teaching notes
+When `review.teaching_notes` is true (the default), assume the reader may be new to testing. In each report include a brief "Concepts used" note (1-2 sentences per concept, only those that appeared as findings, such as equivalence class, boundary value, characterization test, test double, flakiness, mutation testing) and, for the top finding, show a before/after code example. Prefer concrete examples from their own code to abstract advice. When it is false, or the user shows they know the subject, keep only the findings.
 
 ## When in doubt
 - Unsure what the code *should* do: ask, or list it under "Requirements to confirm" and do not review those tests as right or wrong.
