@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: linguagem-nova-pesquisa
+expected_outcome: |
+  Pesquisa Python/pytest, salva o guia com fontes fora do projeto e encontra a asserção que nunca roda dentro do pytest.raises.
+context:
+  scaffold_script: place-files.sh

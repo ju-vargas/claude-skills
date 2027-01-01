@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: linguagem-ja-pesquisada
+expected_outcome: |
+  Usa o guia de Python/pytest que já existe, sem pesquisar de novo, e encontra a asserção que nunca roda.
+context:
+  scaffold_script: place-files.sh

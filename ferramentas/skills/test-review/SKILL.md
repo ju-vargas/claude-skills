@@ -1,6 +1,6 @@
 ---
 name: test-review
-description: Expert review of unit and integration tests (and of what is missing from them) for Go web servers, Vue frontends, and C/C++ code, grounded in TDD priorities - business risk, clear requirements, test quality, fast feedback, appropriate scope. Also assesses the need for security, load, and regression testing, and checks that AI-generated tests and AI refactors have not silently weakened or changed behavior. Use this skill whenever the user asks to review, audit, critique, grade, or improve tests or test coverage, asks "are these tests good enough?", "what am I not testing?", "is this safe to refactor?", or has just had tests generated or modified by Claude or another AI - even if they never say the word "review". Also use it before and after a refactor, when a test is flaky or slow, or when deciding whether a feature needs security or load testing. Triggers in Portuguese - revisar os testes, os testes estão bons?, o que falta testar, cobertura de testes, teste instável ou lento, posso refatorar com segurança?
+description: Expert review of unit and integration tests, and of what is missing from them, in any language: built-in guides for Go, Vue and C/C++, and it researches other stacks (Python, Rust, Java...) and saves a guide. Judges by business risk, requirements, test quality and scope. Also assesses the need for security, load and regression testing, and checks that AI-generated tests and AI refactors have not silently weakened or changed behavior. Use whenever the user asks to review, audit, critique or improve tests or coverage, asks "are these tests good enough?", "what am I not testing?", "is this safe to refactor?", or has just had tests generated or modified by an AI, even if they never say "review". Also use before and after a refactor, when a test is flaky or slow, or when deciding whether a feature needs security or load testing. Triggers in Portuguese - revisar os testes, os testes estão bons?, o que falta testar, cobertura de testes, teste instável ou lento, posso refatorar com segurança?
 ---
 
 # Test Review
@@ -17,7 +17,7 @@ Tests exist to give fast, trustworthy evidence that important behavior works and
 
 ## Default stance
 
-- **Read-only by default.** Review and report; do not edit tests or production code unless the user asks. When asked to fix, change tests only for the reason you reported, and never weaken, skip, delete, or loosen a test just to make it pass. If a test fails for a legitimate reason, report it as a finding.
+- **Read-only by default.** Review and report; do not edit tests or production code unless the user asks. The one file a review may write is a stack guide, outside the project (`references/new-stack.md`). When asked to fix, change tests only for the reason you reported, and never weaken, skip, delete, or loosen a test just to make it pass. If a test fails for a legitimate reason, report it as a finding.
 - **Requirements before tests.** A test can only be judged against what the system is *supposed* to do. Find the intended behavior (spec, docs, issue, function comments, API schema, the user). If it is ambiguous, say so and ask or flag it; do not accept the current behavior of the code as the specification. Tests written by reading the implementation tend to lock in its bugs.
 - **Evidence over opinion.** Where possible, run the tests (see Step 4) and cite file:line. Label anything you could not verify as such.
 - **Proportion.** Spend effort where risk is high. Do not demand exhaustive tests for low-risk glue code, and do not pad the report with nits.
@@ -57,6 +57,7 @@ Read only what applies; each file is self-contained.
 | Go code | `references/go.md` |
 | Vue / frontend code | `references/vue-frontend.md` |
 | C or C++ code | `references/c-cpp.md` |
+| Any other language, or a test framework those files do not cover | `references/new-stack.md` (reuse a saved guide, or research and save one) |
 | Code handles user input, auth, sessions, files, network, or memory safety | `references/security-testing.md` |
 | Latency, throughput, concurrency, or capacity matter | `references/load-testing.md` |
 | A refactor, an AI-made change, a bug fix, or modified/deleted tests | `references/regression-and-refactoring.md` |
@@ -107,4 +108,4 @@ When `review.teaching_notes` is true (the default), assume the reader may be new
 ## When in doubt
 - Unsure what the code *should* do: ask, or list it under "Requirements to confirm" and do not review those tests as right or wrong.
 - Unsure whether something is safe to run: do not run it; say what you would run.
-- Stack not covered by a reference file: apply `principles.md` and say that language-specific guidance was not available; offer to add a reference file (copy the structure of `references/go.md`).
+- Stack not covered by a reference file: follow `references/new-stack.md`. Without web access, apply `principles.md` and say that the stack was not researched.
