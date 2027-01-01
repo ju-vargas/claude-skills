@@ -14,6 +14,8 @@ Ferramentas do dia a dia.
 | [`pre-commit-clean-code`](ferramentas/skills/pre-commit-clean-code/SKILL.md) | Remove comentários desnecessários e aponta nomes ruins, funções que fazem demais e código duplicado, sem aplicar essas sugestões até você pedir. Vale para os trechos alterados, os arquivos alterados (padrão) ou o código todo; com `relatorio`, não edita nada. Se encontrar uma linguagem que não conhece, pesquisa e guarda um guia em `~/.config/pre-commit-clean-code/languages/`. |
 | [`ui-ux`](ferramentas/skills/ui-ux/SKILL.md) | Cria, revisa, corrige e refatora interfaces (web, desktop e mobile) com os padrões do livro *Designing Interfaces*, 3ª ed. (Tidwell, Brewer e Valencia). `criar` e `corrigir` editam os arquivos; `revisar` só aponta os problemas e a mudança concreta para cada um. Mudanças de estrutura são propostas antes de aplicadas. |
 
+Quatro delas consultam um livro em caso de dúvida, se a skill dele estiver instalada no grupo `livros`: `analise-dados-figuras` (Wilke), `ui-ux` (*Designing Interfaces*), `test-review` (Aniche) e `pre-commit-clean-code` (*Clean Code*). Sem o livro, funcionam do mesmo jeito.
+
 ## Instalação
 
 ```bash

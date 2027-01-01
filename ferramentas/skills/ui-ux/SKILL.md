@@ -1,6 +1,6 @@
 ---
 name: ui-ux
-description: "Creates, reviews, fixes and refactors real user interfaces (web, desktop, mobile) using the patterns of the book Designing Interfaces. Use when building a screen, page, form, dashboard, list, menu or flow, and when the user wants an existing interface reviewed, fixed, improved or refactored, even if they only say it is confusing, ugly, cluttered or hard to use. Works on code (HTML, CSS, React, Vue and others), a running app or a screenshot. A review only reports; files are edited when the user asks to create, fix or apply. In Portuguese: criar tela, página, formulário, dashboard ou interface; revisar, corrigir, melhorar ou refatorar a UI, o UX, o layout, a navegação ou a usabilidade; sugerir melhorias na tela; a tela está confusa, feia ou poluída. To study the book itself use livros:designing-interfaces; to choose a chart use ferramentas:analise-dados-figuras."
+description: "Creates, reviews, fixes and refactors real user interfaces (web, desktop, mobile). Use when building a screen, page, form, dashboard, list, menu or flow, or when an existing interface should be reviewed, fixed or improved, even if the user only says it is confusing, ugly or hard to use. In Portuguese: criar tela, página, formulário, dashboard; revisar, corrigir, melhorar ou refatorar a UI, o UX, o layout, a navegação ou a usabilidade; a tela está confusa, feia ou poluída. Works on code (HTML, CSS, React, Vue...), a running app or a screenshot. A review only reports; files are edited when the user asks to create, fix or apply. To study the book use livros:designing-interfaces; for charts use ferramentas:analise-dados-figuras."
 argument-hint: "[criar|revisar|corrigir] [screen, file, URL or screenshot]"
 ---
 
@@ -122,6 +122,12 @@ If you could not see the screen, **say that the work was done from the code only
 - **Review**: the format in the review guide.
 - **Fix**: problem, change and `file:line`, in order of impact. Then what was preserved, what was only proposed, and the checks.
 
+## When to consult the book
+
+Use `livros:designing-interfaces` only when the references here don't settle the question: a pattern they don't describe, two patterns that still tie after the tiebreakers below, or the user asking for the reason or the source. Not by default.
+
+Invoke the skill by name, find the pattern or topic in its index, read only that chapter, then come back and cite it (`ch07`). Precedence stays as in section 2, with the book last. If it is not installed, go on without it, say what is still in doubt, and don't cite chapters from memory.
+
 ## Tiebreakers
 
 - Convention beats originality, unless originality is the product.
@@ -136,4 +142,3 @@ If you could not see the screen, **say that the work was done from the code only
 - The book covers screen-based interfaces. It leaves out voice, chatbots, AR/VR and TV.
 - Its examples are from 2019 or earlier. For numbers tied to a platform (touch target, contrast), check the current guideline when the decision depends on it.
 - A review by patterns finds likely problems. It does not replace watching people use the product, nor a full accessibility audit.
-- If `livros:designing-interfaces` is installed, it has the chapter summaries for deeper study. This skill does not depend on it.

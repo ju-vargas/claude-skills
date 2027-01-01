@@ -187,6 +187,10 @@ Checks: eslint ok, tests ok
 - If you created a language file, say so in one line: the language, the path and what could not be confirmed.
 - If there are suggestions, end by asking which ones to apply. Don't repeat the diff.
 
+## When to consult the book
+
+Almost never: this skill runs often and must stay quick. Use `livros:clean-code` only when the user questions a suggestion or asks for its reason or source, or when two heuristics conflict and the choice changes what you would report. Invoke it by name, read only the chapter or the code in question (codes are in ch17), and cite it. This file still wins over the book. If it is not installed, go on without it.
+
 ## Limits
 
 - Never change behavior while cleaning. If you notice an actual bug, report it separately.

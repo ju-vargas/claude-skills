@@ -1,6 +1,6 @@
 ---
 name: analise-dados-figuras
-description: "Analisa dados de qualquer área e escolhe, cria ou critica o gráfico certo: perfil da tabela, outliers, tendências, diferença real versus ruído, candidatos de gráfico, recomendação e texto de resultados. Use sempre que o usuário pedir para analisar uma tabela, CSV, Excel, pesquisa ou resultado de experimento, tirar insights, comparar grupos ou configurações, perguntar qual gráfico usar, ou criar, revisar ou melhorar uma figura, mesmo sem dizer \"gráfico\". Serve para medidas, contagens, proporções, categorias, escalas Likert, distribuições, séries temporais, dados pareados, mapas e incerteza. Triggers: analisar dados, qual gráfico, melhorar figura, outlier, tendência, comparar resultados, questionário, benchmark, data analysis, which chart, compare results. Tem guias extras para experimentos, pesquisas, séries temporais, software, aprendizado de máquina, Monte Carlo, sinais (BER, SNR, dB), ponto fixo e FPGA/HLS. Também cria ou segue o manual de figuras do projeto."
+description: "Analisa dados de qualquer área e escolhe, cria ou critica o gráfico certo. Use SEMPRE que o pedido for analisar uma tabela, CSV, Excel, pesquisa ou resultado de experimento, tirar insights, comparar grupos, ver outlier ou tendência, perguntar qual gráfico usar, ou criar, revisar ou melhorar uma figura, mesmo sem dizer \"gráfico\". Vem antes de dataviz, que só cuida do acabamento, e do livro do Wilke, que esta skill consulta quando precisa. In English: data analysis, which chart, compare results, improve a figure. Inclui diferença real versus ruído, incerteza, texto de resultados e o manual de figuras do projeto, com guias para experimentos, questionários, séries temporais, software, aprendizado de máquina, Monte Carlo, sinais (BER, SNR, dB), ponto fixo e FPGA/HLS."
 ---
 
 # Análise de dados e figuras
@@ -251,6 +251,18 @@ acabamento. Se algum aparecer, corrija e renderize de novo.
   zoom ao lado do painel completo.
 - **Tamanho final:** renderize na largura em que a figura vai entrar no documento e leia nessa escala,
   sem ampliar. Se aumentar o texto, aumente marcadores e linhas junto.
+
+## Quando consultar o livro
+
+A base desta skill para figuras é o livro do Wilke. Consulte `livros:fundamentals-of-data-visualization`
+só quando as referências daqui não resolverem: um tipo de gráfico ou de dado que as tabelas não cobrem,
+dois candidatos empatados, uma escala de cor ou uma forma de mostrar incerteza em dúvida, ou quando o
+usuário perguntar o porquê ou a fonte de uma regra. Não consulte por padrão.
+
+Chame a skill pelo nome, ache o tema no Topic Index e leia só o capítulo que responde. Depois volte para
+cá e cite o capítulo na resposta ("Wilke, cap. 16"). Se houver conflito, valem nesta ordem: o manual do
+projeto, esta skill, o livro. O livro trata de figuras, não de estatística. Se ele não estiver instalado,
+siga sem ele e diga o que ficou em dúvida, sem citar capítulo de memória.
 
 ## Formato do relatório de análise
 
