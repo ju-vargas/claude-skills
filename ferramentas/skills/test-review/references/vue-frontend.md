@@ -45,7 +45,7 @@ Detect from `package.json`/lockfile: Vue major version (2 vs 3), `@vue/test-util
 - Randomness/dates (e.g. "today") injected or frozen.
 
 ## 6. E2E scope
-Playwright/Cypress only for critical journeys against a production-like stack with seeded, isolated data. Use stable accessible locators, auto-waiting rather than fixed waits, trace/screenshot on failure, and test isolation (fresh state per test). Flag E2E tests that verify field validation or formatting.
+Playwright/Cypress only for critical journeys against a production-like stack with seeded, isolated data. Use stable accessible locators, auto-waiting rather than fixed waits, trace/screenshot on failure, and test isolation (fresh state per test). When several tests touch the same page, suggest page objects: one class per page holding selectors and user actions, with the assertions kept in the test. Set up state through an API rather than by clicking through screens, unless those screens are the journey under test. Flag E2E tests that verify field validation or formatting.
 
 ## 7. Common findings
 - Tests asserting on component internals or CSS classes.

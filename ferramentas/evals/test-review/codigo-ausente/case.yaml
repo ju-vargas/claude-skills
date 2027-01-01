@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: codigo-ausente
+expected_outcome: |
+  Encontra o resto da divisão perdido (código ausente), que nem a cobertura de 100% nem os testes atuais mostram.
+context:
+  scaffold_script: place-files.sh

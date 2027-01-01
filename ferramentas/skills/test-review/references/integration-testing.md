@@ -12,12 +12,13 @@
 They answer "do the real pieces work together?": handler + router + middleware + DB, repository + real SQL and migrations, service + message broker, frontend + API contract, C/C++ module + OS/files/sockets. They are **not** the place to re-verify business-rule permutations; that belongs in unit tests. Each integration test should cover a contract or a critical flow end to end through one seam.
 
 ## 2. Review checklist
-- Does the test cross a **real boundary** that unit tests cannot (SQL, serialization, auth middleware, HTTP status/headers, transactions, file I/O)? If not, it is a slow unit test; move it down.
+- Does the test cross a **real boundary** that unit tests cannot (SQL, serialization, auth middleware, HTTP status/headers, transactions, file I/O)? If not, ask what bug it catches that the unit tests do not. Keep it when the behavior emerges from several real classes together (a document produced by a chain of steps, a parser feeding an evaluator); move it down when it only repeats the cases of one unit.
 - Is it checking the **contract** (status code, response schema, headers, persisted rows, emitted event) rather than internal calls?
 - Are there integration tests for the failure side of the contract: 400/401/403/404/409/422/500 mapping, DB constraint violations, timeouts, downstream outage?
 - Authorization tested through the real middleware stack, including "other user's resource" and "no credentials" cases.
 - Transactions and atomicity: failure midway leaves no partial writes.
 - Migrations: tests run against the schema produced by the real migrations, not a hand-written copy that can drift.
+- Queries: besides the boundaries of each `where` condition, check for no rows, NULL in filtered and returned columns, duplicates created by a `join`, at least two groups in a `group by`, and equal and different values in aggregates.
 - Idempotency and concurrency of critical operations (double submit, retries) where relevant.
 - No business-rule permutation tables here; one or two representative cases per rule at most.
 

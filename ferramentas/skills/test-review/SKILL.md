@@ -40,7 +40,7 @@ Tests exist to give fast, trustworthy evidence that important behavior works and
 | `stack.*` | Overrides detection. If it contradicts the project files, report the mismatch |
 | `risk.*` | Overrides your risk rating (Step 3) |
 | `ignore` | Paths left out of the review entirely |
-| `thresholds.*` | Exceeding one is a finding (coverage and mutation score are clues, never verdicts) |
+| `thresholds.*` | Exceeding a time limit is a finding. Missing a coverage or mutation target is a reason to investigate: report the gap it reveals, never the number alone |
 | `commands.*` | What may be run, and how (Step 4) |
 | `security.*`, `load.*` | `assess: false` skips that decision in Step 5; the other keys are facts for the triage |
 | `regression.*` | Enables or disables each rule of `references/regression-and-refactoring.md` (default: all on) |
@@ -63,16 +63,19 @@ Read only what applies; each file is self-contained.
 | Writing the final report | `references/report-template.md` |
 
 ### Step 3 - Build a risk map before judging any test
-List the behaviors the code under review is responsible for and rate each **Critical / High / Medium / Low** using: money or data loss, security or privacy impact, legal/compliance, how many users, how hard a failure is to notice or undo, and how often the code changes. Config `risk.*` globs override your judgment. Critical and High items get the deepest scrutiny and the strictest bar; Low items get a light pass. State the map in the report in 3-8 lines; the user can correct it, and it is the most useful thing for them to learn to do themselves.
+List the behaviors the code under review is responsible for and rate each **Critical / High / Medium / Low** using: money or data loss, security or privacy impact, legal/compliance, how many users, how hard a failure is to notice or undo, how often the code changes, and where bugs have appeared before (issues, fix commits). Config `risk.*` globs override your judgment. Critical and High items get the deepest scrutiny and the strictest bar; Low items get a light pass. State the map in the report in 3-8 lines; the user can correct it, and it is the most useful thing for them to learn to do themselves.
 
 ### Step 4 - Evaluate the tests
-For each in-scope test file/suite apply the checklist in `references/principles.md`. In summary:
+**First derive the cases, then open the tests.** For each Critical/High behavior, list from the *requirement*: the partitions of each input, the combinations that matter, the classes of output, the state of the object or data before the call, and the boundaries between partitions. Add what domain knowledge says the requirement forgot (duplicates, ordering, time zones, repeated calls). Then map the existing tests onto that list: an empty slot is a gap, and a test that fits no slot is either redundant or shows a partition you missed. This is the step that finds **missing code**: coverage and mutations can only point at code that exists. If there is no written requirement, derive the list from names, docs and callers, and mark it as an assumption.
+
+Then, for each in-scope test file/suite, apply the checklist in `references/principles.md`. In summary:
 
 - **Right thing tested**: observable behavior and contracts, not internals; every Critical/High behavior has a test; ambiguous requirements are not frozen into assertions.
 - **Coverage of the input space**: one representative per equivalence class (no redundant variants), boundaries and edge cases (min, max, zero, empty, nil/NULL, off-by-one, overflow), happy path *and* failure paths.
-- **Right level**: each business rule is verified once, at the cheapest level that can verify it; integration/E2E tests cover contracts and critical flows, not rule permutations.
+- **Right level**: the permutations of each business rule live at the cheapest level that can verify them; larger tests cover contracts, critical flows, and behavior that emerges from several real classes together. One representative case repeated higher up is fine, the whole table is not.
 - **Quality**: deterministic, isolated, order-independent, readable (a failure message tells you what broke), fast, with assertions strong enough to fail when the behavior is wrong.
-- **Doubles**: mocks only at real boundaries (network, clock, randomness, third parties); not mocking the thing being tested; a test that only verifies mock calls is not testing behavior.
+- **Doubles**: mocks only at real boundaries (network, clock, randomness, third parties); not mocking the thing being tested; a test that only verifies mock calls is not testing behavior, unless the call is the contract; doubles respect the real contract, and every doubled infrastructure class has its own integration test.
+- **Design feedback**: tests that are hard to write point at the production code. Report the design cause, not only the test symptom.
 
 Then **challenge the tests, do not just read them**:
 1. **Mutation thinking.** For each Critical/High function pick 3-5 plausible bugs (flip `<` to `<=`, drop a condition, skip an auth/ownership check, ignore an error, swap arguments, change a constant, return early) and name which test would fail. "None" is a finding. If tooling exists (`go-mutesting`/`gremlins`, Stryker, `mull`) and `commands.allow_running` is true, offer to run it; do manual mutations only in a scratch copy or with a clean working tree you restore afterwards, and tell the user.
@@ -88,7 +91,7 @@ Produce a prioritized list of **missing** tests (highest risk first), each with 
 - **Concurrency testing**: race detector / TSan for any shared state.
 
 ### Step 6 - Report
-Use `references/report-template.md`. Keep it scannable: verdict first, then findings ordered by severity, then gaps, then the decisions above, then a short "what to learn from this review" section. Every finding states: location, what is wrong, **why it matters in terms of risk** (which bug could slip through, or which refactor would break it), and a concrete fix. Do not invent findings to look thorough; a clean area deserves one line saying so.
+Use `references/report-template.md`. Keep it scannable: verdict first, then findings ordered by severity, then gaps, then design feedback if any, then the decisions above, then a short "what to learn from this review" section. Every finding states: location, what is wrong, **why it matters in terms of risk** (which bug could slip through, or which refactor would break it), and a concrete fix. Do not invent findings to look thorough; a clean area deserves one line saying so.
 
 Severity scale:
 - **Blocker**: Critical/High behavior can break while tests stay green, or tests are flaky/order-dependent/hit real external systems, or assertions were weakened to pass.

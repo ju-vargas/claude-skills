@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: cobertura-sem-particao
+expected_outcome: |
+  Não aceita 100% de cobertura de ramos como prova: aponta as partições que faltam (várias sequências, no início, no fim, mais longas).
+context:
+  scaffold_script: place-files.sh

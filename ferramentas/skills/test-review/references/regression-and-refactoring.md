@@ -42,6 +42,7 @@ For web servers, a recorded set of request/response pairs against the real handl
 - Keep refactor commits free of test-assertion changes; mechanical edits (renames, import paths) are reviewed separately.
 - Re-run the full fast suite, plus integration tests, plus race detector/sanitizers; compare with the pre-refactor run (same pass list).
 - Compare public contract artifacts before and after: OpenAPI spec, exported function signatures, C headers, JSON field names, DB schema.
+- Compare what functions require and guarantee, even when signatures did not change. Requiring **more** (rejecting an input that used to be accepted) or guaranteeing **less** (returning null or a negative where callers never got one) breaks callers. The opposite directions are safe. The same applies to a subclass or a new implementation of an interface.
 - If mutation testing is available, run it on the refactored area and confirm the score did not drop.
 
 ## 4. Bug fixes always leave a regression test

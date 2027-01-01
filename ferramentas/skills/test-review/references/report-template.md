@@ -27,24 +27,28 @@ Keep it scannable. Lead with the answer. Use this structure; omit sections that 
 ## 4. Requirements to confirm
 Behaviors where the intended rule is unclear, with the question to answer. Tests for these were not judged.
 
-## 5. Other testing needs
+## 5. Design feedback (only if the tests showed it)
+<sign in the tests, `path:line`> -> <likely cause in the production code> -> <suggested direction>
+
+## 6. Other testing needs
 - **Regression protection:** needed now / later / not needed - <reason, next step>
 - **Security testing:** needed now / later / not needed - <reason; covered fundamentals; missing fundamentals; whether a dedicated security review is warranted>
 - **Load/performance:** needed now / later / not needed - <reason; scenario and SLO to start with>
 - **Concurrency/memory safety (race detector, sanitizers):** <status>
 
-## 6. What is working well
+## 7. What is working well
 1-3 specific things to keep doing.
 
-## 7. Concepts used in this review (omit if teaching_notes is false)
+## 8. Concepts used in this review (omit if teaching_notes is false)
 Short explanations of the terms that appeared in findings.
 
-## 8. Suggested next steps
+## 9. Suggested next steps
 Ordered, smallest valuable action first. Offer to implement fixes, and to create or update the project's test-review config.
 ```
 
 Rules:
 - Verdict "Ready" requires no Blocker and no Major findings on Critical/High behavior.
+- Design feedback does not change the verdict by itself; the risk it creates is reported as a finding.
 - Do not pad. A short report for a good suite is correct.
 - Say what you did not verify (could not run, no requirements available, no config).
 - Never present coverage percentage as evidence of quality; if reported, pair it with what the tests assert.

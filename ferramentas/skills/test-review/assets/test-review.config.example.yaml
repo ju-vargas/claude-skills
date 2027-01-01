@@ -22,10 +22,10 @@ commands:
   # security: "govulncheck ./..."
   # Never put secrets or production endpoints in commands.
 
-thresholds:                    # reported as findings when exceeded
+thresholds:                    # times: a finding when exceeded; coverage/mutation: a reason to investigate
   unit_test_max_ms: 100        # single unit test
   unit_suite_max_seconds: 30   # whole fast suite
-  changed_line_coverage_min: 80   # a clue only, never a verdict
+  changed_line_coverage_min: 80   # a clue only, never a verdict; branches matter more than lines
   mutation_score_target: 70    # for critical/high modules only
 
 regression:

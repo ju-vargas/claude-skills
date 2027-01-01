@@ -64,6 +64,8 @@ go test -run '^$' -fuzz='^FuzzParse$' -fuzztime=30s ./pkg   # one package and on
 go test -tags=integration ./...                # when integration tests exist
 govulncheck ./...                              # dependency vulnerabilities (security section)
 ```
+`go test -cover` measures **statements**, not branches: an `if` without `else` shows as covered even if its false side never ran. Check the branches of Critical/High functions by reading.
+
 Use `-v` or `-json` to find the slowest tests when speed is in question.
 
 ## 7. Common findings (Go + AI-generated)

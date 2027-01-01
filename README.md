@@ -32,7 +32,7 @@ Os casos de avaliação de `pre-commit-clean-code` ficam em `ferramentas/evals/`
 claude plugin eval ferramentas --tag pre-commit-clean-code --scaffold --no-publish --ablation none --judge-model sonnet --allow-tools Bash Edit Write WebSearch WebFetch 'Edit(~/.config/pre-commit-clean-code/**)'
 ```
 
-Os de `ui-ux` não usam `Bash`:
+Os de `ui-ux` e `test-review` não usam `Bash` (troque a tag para escolher):
 
 ```bash
 claude plugin eval ./ferramentas --tag ui-ux --scaffold --no-publish --ablation none --judge-model sonnet --allow-tools Edit Write
